@@ -1,0 +1,156 @@
+name: CD — Verified WASM Attestation & Cloud Deployment
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      deploy_cloud:
+        description: "Trigger Vercel + Render cloud deployments"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  verify-before-release:
+    name: Pre-Release Verification Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+
+      - uses: stellar/stellar-cli@v28.1.0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install & verify contracts + TypeScript monorepo
+        run: |
+          stellar contract build \
+            --manifest-path contracts/Cargo.toml \
+            --meta source_repo=github:${{ github.repository }} \
+            --meta home_domain=kryptwarden.xyz
+          cargo test --manifest-path contracts/Cargo.toml
+          cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm typecheck
+          pnpm test
+
+      - name: Generate SHA-256 WASM checksums
+        run: |
+          cd contracts/target/wasm32v1-none/release
+          sha256sum kryptwarden_wallet.wasm kryptwarden_factory.wasm > checksums.sha256
+          cat checksums.sha256
+
+      - name: Upload verified release WASMs
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-soroban-wasms
+          path: |
+            contracts/target/wasm32v1-none/release/kryptwarden_wallet.wasm
+            contracts/target/wasm32v1-none/release/kryptwarden_factory.wasm
+            contracts/target/wasm32v1-none/release/checksums.sha256
+
+  attest-and-release-wasms:
+    name: SEP-55 Build Provenance Attestation & GitHub Release
+    needs: verify-before-release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-soroban-wasms
+          path: release-artifacts
+
+      - name: Attest Soroban WASM build provenance (SEP-55 compatible)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "release-artifacts/*.wasm"
+
+      - name: Publish GitHub Release with attested WASM binaries
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            release-artifacts/kryptwarden_wallet.wasm \
+            release-artifacts/kryptwarden_factory.wasm \
+            release-artifacts/checksums.sha256 \
+            --title "KryptWarden ${{ github.ref_name }}" \
+            --generate-notes
+
+  deploy-cloud-services:
+    name: Deploy Web (Vercel) & Backend Services (Render)
+    needs: verify-before-release
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_cloud == true)
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      RENDER_FACILITATOR_HOOK: ${{ secrets.RENDER_FACILITATOR_DEPLOY_HOOK }}
+      RENDER_DEMO_APIS_HOOK: ${{ secrets.RENDER_DEMO_APIS_DEPLOY_HOOK }}
+      RENDER_INDEXER_HOOK: ${{ secrets.RENDER_INDEXER_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Deploy Owner Dashboard to Vercel (when VERCEL_TOKEN is configured)
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "Skipping Vercel deploy: VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID not set in repository secrets."
+            exit 0
+          fi
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      - name: Trigger Render service deploy hooks (when configured)
+        run: |
+          for pair in \
+            "facilitator:$RENDER_FACILITATOR_HOOK" \
+            "demo-apis:$RENDER_DEMO_APIS_HOOK" \
+            "indexer:$RENDER_INDEXER_HOOK"; do
+            svc="${pair%%:*}"
+            hook="${pair#*:}"
+            if [ -n "$hook" ]; then
+              echo "Triggering Render deploy for $svc..."
+              curl -fsSL -X POST "$hook" >/dev/null
+            else
+              echo "Skipping Render $svc deploy hook (secret not set)."
+            fi
+          done

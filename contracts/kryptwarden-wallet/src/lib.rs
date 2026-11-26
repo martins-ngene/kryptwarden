@@ -82,11 +82,7 @@ impl KryptWardenWallet {
     }
 
     /// Owner registers a new AI agent capability key with an on-chain spending policy.
-    pub fn register_agent(
-        env: Env,
-        agent_key: BytesN<32>,
-        policy: Policy,
-    ) -> Result<(), KwError> {
+    pub fn register_agent(env: Env, agent_key: BytesN<32>, policy: Policy) -> Result<(), KwError> {
         ownable::enforce_owner_auth(&env);
         extend_instance_ttl(&env);
 
@@ -143,11 +139,7 @@ impl KryptWardenWallet {
     }
 
     /// Owner updates an existing agent's policy and increments its `policy_version`.
-    pub fn update_policy(
-        env: Env,
-        agent_key: BytesN<32>,
-        policy: Policy,
-    ) -> Result<u32, KwError> {
+    pub fn update_policy(env: Env, agent_key: BytesN<32>, policy: Policy) -> Result<u32, KwError> {
         ownable::enforce_owner_auth(&env);
         extend_instance_ttl(&env);
 
@@ -637,7 +629,8 @@ impl KryptWardenWallet {
                 }
             }
         }
-        let balance = TokenClient::new(&env, &cfg.usdc_token).balance(&env.current_contract_address());
+        let balance =
+            TokenClient::new(&env, &cfg.usdc_token).balance(&env.current_contract_address());
         Ok(balance.checked_sub(total_reserved).unwrap_or(0))
     }
 }
@@ -702,9 +695,11 @@ impl CustomAccountInterface for KryptWardenWallet {
         let to_val = c_ctx.args.get(1).ok_or(KwError::InvalidTransferArgs)?;
         let amt_val = c_ctx.args.get(2).ok_or(KwError::InvalidTransferArgs)?;
 
-        let from = Address::try_from_val(&env, &from_val).map_err(|_| KwError::InvalidTransferArgs)?;
+        let from =
+            Address::try_from_val(&env, &from_val).map_err(|_| KwError::InvalidTransferArgs)?;
         let to = Address::try_from_val(&env, &to_val).map_err(|_| KwError::InvalidTransferArgs)?;
-        let amount = i128::try_from_val(&env, &amt_val).map_err(|_| KwError::InvalidTransferArgs)?;
+        let amount =
+            i128::try_from_val(&env, &amt_val).map_err(|_| KwError::InvalidTransferArgs)?;
 
         if from != env.current_contract_address() {
             return Err(KwError::InvalidTransferArgs);
@@ -954,11 +949,7 @@ fn validate_policy(policy: &Policy, now: u64) -> Result<(), KwError> {
     Ok(())
 }
 
-fn verify_agent_intent_signature(
-    env: &Env,
-    intent: &SignedAgentIntent,
-    signature: &BytesN<64>,
-) {
+fn verify_agent_intent_signature(env: &Env, intent: &SignedAgentIntent, signature: &BytesN<64>) {
     let intent_xdr = intent.to_xdr(env);
     let digest_n = env.crypto().sha256(&intent_xdr).to_bytes();
     let digest_bytes = Bytes::from_slice(env, &digest_n.to_array());

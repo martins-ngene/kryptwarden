@@ -115,7 +115,10 @@ impl<'a> TestFixture<'a> {
 
     fn register_default_agent(&self) {
         let policy = self.default_policy();
-        self.auth_owner("register_agent", (&self.agent_pk, &policy).into_val(&self.env));
+        self.auth_owner(
+            "register_agent",
+            (&self.agent_pk, &policy).into_val(&self.env),
+        );
         self.wallet.register_agent(&self.agent_pk, &policy);
     }
 
@@ -149,8 +152,10 @@ impl<'a> TestFixture<'a> {
         amount: i128,
         request_id: BytesN<32>,
         hold_id: Option<u64>,
-    ) -> Result<Result<(), soroban_sdk::ConversionError>, Result<soroban_sdk::Error, soroban_sdk::InvokeError>>
-    {
+    ) -> Result<
+        Result<(), soroban_sdk::ConversionError>,
+        Result<soroban_sdk::Error, soroban_sdk::InvokeError>,
+    > {
         let nonce = self.nonce_counter;
         self.nonce_counter += 1;
         let exp_ledger = self.env.ledger().sequence() + 100;
@@ -213,8 +218,10 @@ impl<'a> TestFixture<'a> {
         seller: &Address,
         amount: i128,
         hold_id: Option<u64>,
-    ) -> Result<Result<(), soroban_sdk::ConversionError>, Result<soroban_sdk::Error, soroban_sdk::InvokeError>>
-    {
+    ) -> Result<
+        Result<(), soroban_sdk::ConversionError>,
+        Result<soroban_sdk::Error, soroban_sdk::InvokeError>,
+    > {
         let req_id = self.next_request_id();
         let sk = self.agent_sk.clone();
         let pk = self.agent_pk.clone();
@@ -333,7 +340,10 @@ fn test_03_non_owner_register_or_update_rejected() {
         },
     }]);
     assert!(f.wallet.try_update_policy(&f.agent_pk, &raised).is_err());
-    assert_eq!(f.wallet.get_agent(&f.agent_pk).policy.daily_budget, usdc(5, 0));
+    assert_eq!(
+        f.wallet.get_agent(&f.agent_pk).policy.daily_budget,
+        usdc(5, 0)
+    );
 }
 
 /// Test 4: Agent pays allowed seller under auto-approve limit -> Settled, spend updated
@@ -398,11 +408,17 @@ fn test_07_exceed_daily_budget_rejected() {
     for _ in 0..5 {
         assert!(f.agent_pay(&seller, usdc(0, 90), None).is_ok());
     }
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).spent_today, usdc(4, 50));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).spent_today,
+        usdc(4, 50)
+    );
 
     // 6th payment of 0.60 USDC would push total to 5.10 > 5.00 daily budget -> Rejected!
     assert!(f.agent_pay(&seller, usdc(0, 60), None).is_err());
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).spent_today, usdc(4, 50));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).spent_today,
+        usdc(4, 50)
+    );
 }
 
 /// Test 8: Payment above limit with no approved hold -> Rejected
@@ -519,7 +535,9 @@ fn test_13_hold_mismatch_amount_or_seller_rejected() {
     f.wallet.approve_hold(&hold_id);
 
     // Different amount (2.50 != 3.00) -> Rejected
-    assert!(f.agent_pay(&seller_data, usdc(2, 50), Some(hold_id)).is_err());
+    assert!(f
+        .agent_pay(&seller_data, usdc(2, 50), Some(hold_id))
+        .is_err());
     // Different seller -> Rejected
     assert!(f.agent_pay(&seller_llm, usdc(3, 0), Some(hold_id)).is_err());
 
@@ -535,7 +553,10 @@ fn test_14_hold_timeout_expires_and_releases_reservation() {
     let seller = f.seller_data.clone();
 
     let hold_id = f.request_hold(&seller, usdc(4, 0)).unwrap();
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).reserved_holds, usdc(4, 0));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).reserved_holds,
+        usdc(4, 0)
+    );
 
     // Advance ledger past 10-minute (600s) timeout
     let now = f.env.ledger().timestamp();
@@ -549,7 +570,10 @@ fn test_14_hold_timeout_expires_and_releases_reservation() {
 
     // Owner trying to approve after timeout fails closed
     f.auth_owner("approve_hold", (hold_id,).into_val(&f.env));
-    assert_eq!(f.wallet.try_approve_hold(&hold_id), Err(Ok(KwError::HoldExpired)));
+    assert_eq!(
+        f.wallet.try_approve_hold(&hold_id),
+        Err(Ok(KwError::HoldExpired))
+    );
 
     // Permissionless crank persists Expired & cleans active_hold_ids
     f.wallet.expire_hold(&hold_id);
@@ -597,7 +621,10 @@ fn test_16_payment_after_agent_expiry_rejected() {
 
     assert!(f.wallet.get_agent_summary(&f.agent_pk).is_expired);
     assert!(f.agent_pay(&seller, usdc(0, 5), None).is_err());
-    assert_eq!(f.request_hold(&seller, usdc(2, 0)), Err(KwError::AgentExpired));
+    assert_eq!(
+        f.request_hold(&seller, usdc(2, 0)),
+        Err(KwError::AgentExpired)
+    );
 }
 
 /// Test 17: Agent paused, then pays -> Rejected (and works again if resumed)
@@ -612,7 +639,10 @@ fn test_17_paused_agent_rejected_until_resumed() {
     assert_eq!(f.wallet.get_agent(&f.agent_pk).status, AgentStatus::Paused);
 
     assert!(f.agent_pay(&seller, usdc(0, 5), None).is_err());
-    assert_eq!(f.request_hold(&seller, usdc(2, 0)), Err(KwError::AgentNotActive));
+    assert_eq!(
+        f.request_hold(&seller, usdc(2, 0)),
+        Err(KwError::AgentNotActive)
+    );
 
     // Resume agent -> payment succeeds again
     f.auth_owner("resume_agent", (&f.agent_pk,).into_val(&f.env));
@@ -684,7 +714,10 @@ fn test_19_day_rollover_resets_spent_and_carries_live_holds() {
     f.auth_owner("approve_hold", (hold_id,).into_val(&f.env));
     f.wallet.approve_hold(&hold_id);
     assert!(f.agent_pay(&seller_data, usdc(3, 0), Some(hold_id)).is_ok());
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).spent_today, usdc(3, 0));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).spent_today,
+        usdc(3, 0)
+    );
 }
 
 /// Test 20: Failed token transfer -> State unchanged (atomic rollback of __check_auth mutations)
@@ -777,14 +810,20 @@ fn test_22_section_3_example_day_plus_kill_switch_and_replay_protection() {
     assert!(f.agent_pay(&s_scrape, usdc(0, 10), None).is_err());
     // 5. LLM summary: 0.20 USDC -> Auto-approved (Spent: 3.45)
     assert!(f.agent_pay(&s_llm, usdc(0, 20), None).is_ok());
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).spent_today, usdc(3, 45));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).spent_today,
+        usdc(3, 45)
+    );
     // 6. Second dataset: 2.00 USDC -> Rejected: would exceed daily budget (3.45 + 2.00 = 5.45 > 5.00)
     assert_eq!(
         f.request_hold(&s_data, usdc(2, 0)),
         Err(KwError::BudgetExceeded)
     );
     assert!(f.agent_pay(&s_data, usdc(2, 0), None).is_err());
-    assert_eq!(f.wallet.get_agent_summary(&f.agent_pk).spent_today, usdc(3, 45));
+    assert_eq!(
+        f.wallet.get_agent_summary(&f.agent_pk).spent_today,
+        usdc(3, 45)
+    );
 
     // Verify replay protection on `request_hold`: exact same signed intent cannot execute twice
     let replay_req_id = f.next_request_id();

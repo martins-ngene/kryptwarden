@@ -73,7 +73,11 @@ impl KryptWardenFactory {
     }
 
     /// Deploys a new KryptWardenWallet owned by `owner` in a single owner signature.
-    pub fn deploy_wallet(env: Env, owner: Address, salt: BytesN<32>) -> Result<Address, FactoryError> {
+    pub fn deploy_wallet(
+        env: Env,
+        owner: Address,
+        salt: BytesN<32>,
+    ) -> Result<Address, FactoryError> {
         owner.require_auth();
         env.storage()
             .instance()
@@ -126,7 +130,9 @@ impl KryptWardenFactory {
             .get(&FactoryKey::AllWallets)
             .unwrap_or_else(|| Vec::new(&env));
         all.push_back(wallet.clone());
-        env.storage().persistent().set(&FactoryKey::AllWallets, &all);
+        env.storage()
+            .persistent()
+            .set(&FactoryKey::AllWallets, &all);
         env.storage()
             .persistent()
             .extend_ttl(&FactoryKey::AllWallets, TTL_THRESHOLD, TTL_EXTEND);

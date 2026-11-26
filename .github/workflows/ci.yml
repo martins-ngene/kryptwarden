@@ -1,0 +1,136 @@
+name: CI — Contracts, Monorepo & Security Gate
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-hygiene-gate:
+    name: Secret & Repo Hygiene Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure local checkpoints and secret files are never tracked
+        run: |
+          if git ls-files --error-unmatch RESUME.md >/dev/null 2>&1; then
+            echo "::error::RESUME.md must remain gitignored and never be tracked!"
+            exit 1
+          fi
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env must never be tracked!"
+            exit 1
+          fi
+
+      - name: Scan tracked files for accidental Stellar secret seeds (S...)
+        run: |
+          if git grep -E '\bS[A-Z2-7]{55}\b' -- ':!.github/workflows/ci.yml'; then
+            echo "::error::Detected a potential 56-character Stellar secret seed in tracked source!"
+            exit 1
+          fi
+
+      - name: Validate public deployment JSON manifests
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of ["deployments/testnet.json", "deployments/testnet-e2e-evidence.json"]) {
+              if (fs.existsSync(f)) {
+                const raw = fs.readFileSync(f, "utf8");
+                JSON.parse(raw);
+                if (/\bS[A-Z2-7]{55}\b/.test(raw)) {
+                  throw new Error(`Secret key leaked in ${f}`);
+                }
+              }
+            }
+            console.log("Deployment manifests validated cleanly.");
+          '
+
+  soroban-contracts:
+    name: Soroban Smart Contracts (Fmt, Clippy, 23 TDD Tests & WASM Size)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain with wasm32v1-none & clippy
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry and target build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: contracts
+
+      - name: Install Stellar CLI v28.1.0
+        uses: stellar/stellar-cli@v28.1.0
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
+
+      - name: Build optimized Soroban WASMs and enforce 128 KB ceiling
+        run: |
+          stellar contract build --manifest-path contracts/Cargo.toml
+          for wasm in contracts/target/wasm32v1-none/release/*.wasm; do
+            size=$(wc -c < "$wasm")
+            echo "$wasm -> ${size} bytes"
+            if [ "$size" -gt 131072 ]; then
+              echo "::error::$wasm (${size} bytes) exceeds Stellar 128 KB (131072 bytes) limit!"
+              exit 1
+            fi
+          done
+
+      - name: Run strict Clippy static lints (-D warnings)
+        run: cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings
+
+      - name: Execute all 23 Soroban unit & factory integration tests
+        run: cargo test --manifest-path contracts/Cargo.toml
+
+      - name: Upload compiled Soroban WASM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: soroban-wasms
+          path: contracts/target/wasm32v1-none/release/*.wasm
+          if-no-files-found: error
+
+  typescript-monorepo:
+    name: TypeScript Monorepo (SDK, Facilitator, Demo APIs, Indexer & Web)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm 10.33.0
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build all packages & Next.js Owner Dashboard
+        run: pnpm build
+
+      - name: Strict TypeScript typecheck across all workspaces
+        run: pnpm typecheck
+
+      - name: Run Vitest unit & security test suites
+        run: pnpm test

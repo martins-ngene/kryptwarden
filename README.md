@@ -2,9 +2,10 @@
 
 **Policy-enforced Soroban smart wallets for AI agents: on-chain USDC spending rules, human-approved holds, instant kill switch, and zero-XLM x402 payments on Stellar.**
 
-[![Network: Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet%20(Protocol%2030)-0f172a)](https://stellar.expert/explorer/testnet/contract/CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO)
-[![Security: OpenZeppelin v0.8.0](https://img.shields.io/badge/OpenZeppelin-Stellar%20v0.8.0-047857)](./docs/SECURITY_MAINNET_CHECKLIST.md)
-[![Payments: x402 Exact v2](https://img.shields.io/badge/Agentic%20Payments-x402%20v2.32-1d4ed8)](./docs/ARCHITECTURE_DEEP_DIVE.md)
+[![Stellar Testnet Protocol 30](./docs/assets/badges/stellar-testnet.svg)](https://stellar.expert/explorer/testnet/contract/CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO)
+[![OpenZeppelin Stellar v0.8.0](./docs/assets/badges/openzeppelin.svg)](./docs/SECURITY_MAINNET_CHECKLIST.md)
+[![Agentic Payments x402 v2.32](./docs/assets/badges/x402.svg)](./docs/ARCHITECTURE_DEEP_DIVE.md)
+[![Verification 23/23 Passing](./docs/assets/badges/tests-passing.svg)](./docs/TECHNICAL_REPORT.md)
 
 ![KryptWarden System Trust Boundary & Zero-Trust Payment Architecture](./docs/assets/system-architecture.png)
 
@@ -144,6 +145,35 @@ To run the full automated 6-step Stellar Testnet x402 & Reconciliation verificat
 
 ```bash
 node --env-file=.env scripts/verify-e2e-testnet.mjs
+```
+
+---
+
+## Automated CI/CD & SEP-55 Attestation Pipeline
+
+Every push, pull request, and version tag passes through a multi-stage GitHub Actions pipeline (`.github/workflows/ci.yml` and `.github/workflows/cd.yml`):
+
+```mermaid
+flowchart LR
+    subgraph CI["CI Quality & Security Gate (.github/workflows/ci.yml)"]
+        S1["Secret & Hygiene Scan (Blocks .env / S... seeds / RESUME.md)"]
+        S2["Soroban Rust Gate (cargo fmt + clippy -D warnings + 23 TDD tests + WASM < 128 KB)"]
+        S3["TypeScript Monorepo Gate (pnpm build + strict typecheck + Vitest suites)"]
+    end
+
+    subgraph CD["CD & Provenance Release (.github/workflows/cd.yml)"]
+        D1["SEP-55 WASM Build Attestation + GitHub Release (on v* tags)"]
+        D2["Vercel Dashboard Deploy (kryptwarden.xyz)"]
+        D3["Render Services Deploy (Facilitator + Demo APIs + Indexer)"]
+    end
+
+    S1 --> D1
+    S2 --> D1
+    S3 --> D1
+    S1 --> D2
+    S2 --> D2
+    S3 --> D2
+    D2 --> D3
 ```
 
 ---
