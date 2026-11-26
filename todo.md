@@ -1,0 +1,32 @@
+# KryptWarden — Phase 1 Buildathon Task Tracker (`todo.md`)
+
+## Phase 0: Architecture, Security Review & Scope Baseline
+- [x] Audit Product Brief, Stellar Dev Skills, `@x402/stellar@2.32.0`, and OpenZeppelin `v0.8.0`
+- [x] Incorporate security review fixes (Hold Relayer, domain-separated XDR sigs, event-free `__check_auth`, fresh 402 re-fetch, hold/relayer DoS bounds)
+- [x] Create `.gitignore` (excluding `RESUME.md`), `docs/PHASE_1_AND_ROADMAP.md`, and `docs/ARCHITECTURE_DEEP_DIVE.md` with PNG diagrams
+- [x] Confirm technology choices with builder and kick off implementation
+
+## Day 1: Monorepo Foundation & Smart Wallet Core (Tests 1–8)
+- [x] Scaffold `pnpm` + Turborepo workspace (`contracts/`, `packages/*`, `apps/web`, `examples/*`)
+- [x] Write Soroban TDD Tests 1–8 (`deploy`, `register_agent`, `non_owner_rejected`, `auto_approve_pay`, `unregistered_key`, `unlisted_seller`, `exceed_budget`, `over_limit_no_hold`)
+- [x] Implement `KryptWardenWallet` with OpenZeppelin `Ownable`, `Pausable`, `Upgradeable`, and event-free `__check_auth`
+
+## Day 2: Holds, Rollover, Revocation, Factory & Stellar Testnet Deploy (Tests 9–21)
+- [x] Write Soroban TDD Tests 9–21 + Section 3 & OpenZeppelin hardening test (23/23 passing)
+- [x] Implement holds, domain-separated `SignedAgentIntent` verification, lazy + explicit expiry, rollover, `revoke_agent`, `withdraw`, `record_rejected_attempt`, and `KryptWardenFactory`
+- [x] Deploy `KryptWardenFactory` and pre-funded Demo `KryptWardenWallet` (50.00 USDC) to Stellar Testnet; record contract IDs & tx hashes
+
+## Day 3 & Day 4: Zero-Fork x402 Facilitator, Hold Relayer, SDK, Demo APIs & Research Agent
+- [x] Build `packages/facilitator` (unmodified `@x402/stellar` `ExactStellarScheme` + rate-limited `/relayer/hold` & `/relayer/rejection`)
+- [x] Build all paid routes (`search.demo`, `llm.demo`, `data.demo`, and unlisted `scrape.xyz`) in `packages/demo-apis`
+- [x] Build `@kryptwarden/sdk` (`kryptwarden.fetch()`, hold flow + fresh-402 anti-bait-and-switch check, `kryptwarden keygen` CLI, typed errors) + `examples/research-agent`
+- [x] Verify live zero-XLM x402 payment, hold approval, fresh-402 settlement, and rejection audit on Stellar Testnet
+
+## Day 5: Event Indexer, Reconciliation API & Owner Dashboard
+- [x] Build `packages/indexer` Soroban RPC `getEvents` + CAP-71 `sorobanCredentialsAddressV2` auth-XDR attribution poller + Spend & Holds REST API + On-Chain Reconciliation check
+- [x] Build `apps/web` Next.js 15 Owner Dashboard (Wallet Setup + 1-sig Factory deploy, Policy Planner & Registration, Live Approvals Inbox, Agent Detail, Spend Ledger, OpenZeppelin Kill Switch)
+
+## Day 6 & Day 7: End-to-End Verification (Tests 22–23), Security Docs & Submission Polish
+- [x] Verify Test 22 (live x402 E2E) and Test 23 (dashboard reconciliation 100% match) + automated test suites
+- [x] Write `README.md`, `docs/SECURITY_MAINNET_CHECKLIST.md`, and `docs/TECHNICAL_REPORT.md` with real Testnet tx hashes
+- [x] Finalize Vercel (`apps/web/vercel.json`) + Render (`render.yaml`) deployment configurations

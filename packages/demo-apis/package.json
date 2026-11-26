@@ -1,0 +1,29 @@
+{
+  "name": "@kryptwarden/demo-apis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Paid x402 Stellar demo seller APIs (search.demo, llm.demo, data.demo) + unlisted scrape.xyz seller",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "node --watch dist/server.js",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "@x402/core": "2.32.0",
+    "@x402/express": "2.32.0",
+    "@x402/stellar": "2.32.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

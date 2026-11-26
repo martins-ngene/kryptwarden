@@ -1,0 +1,32 @@
+{
+  "name": "@kryptwarden/facilitator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted x402 Stellar facilitator (zero-fork ExactStellarScheme) and rate-limited Hold/Rejection Fee-Sponsoring Relayer",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "node --watch dist/server.js",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@kryptwarden/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "^17.4.0",
+    "@x402/core": "2.32.0",
+    "@x402/stellar": "2.32.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@kryptwarden/research-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Autonomous research agent demonstrating kryptwarden.fetch() across auto-approved, held, and policy-rejected x402 API calls",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/run-demo-day.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@kryptwarden/sdk": "workspace:*",
+    "dotenv": "^16.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

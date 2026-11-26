@@ -1,0 +1,78 @@
+{
+  "verifiedAt": "2026-11-26T22:12:30.000Z",
+  "network": "stellar:testnet",
+  "smartWalletContractId": "CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO",
+  "factoryContractId": "CBZF662RUYLPS3UCSRQ2XJHMF6YMFZKHBUXHAIDRYNDAAUXWAGEV5XPR",
+  "usdcSacContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "zeroXlmResearchAgentPublicKey": "GC72VNLHJHRLYIP3S5M73YZ3YMNYLEU6C4Z6BZDF2SNEKTPDFDCZ733W",
+  "section3ExampleDayTransactions": [
+    {
+      "step": 1,
+      "request": "GET /paid/search (x402)",
+      "seller": "search.demo",
+      "amountUsdc": "0.05",
+      "decision": "Settled (Auto-approved)",
+      "cumulativeSpentUsdc": "0.05",
+      "txHash": "b29fa5082cbd7601e15a1e14c7290a481b371d9198a0994a50f7ee772188102e",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/b29fa5082cbd7601e15a1e14c7290a481b371d9198a0994a50f7ee772188102e"
+    },
+    {
+      "step": 2,
+      "request": "POST /paid/summarize (x402)",
+      "seller": "llm.demo",
+      "amountUsdc": "0.20",
+      "decision": "Settled (Auto-approved)",
+      "cumulativeSpentUsdc": "0.25",
+      "txHash": "17eecaed4515e14b273878759483091bfeda15cf8103622fe2b4f694609ce650",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/17eecaed4515e14b273878759483091bfeda15cf8103622fe2b4f694609ce650"
+    },
+    {
+      "step": 3,
+      "request": "GET /paid/dataset/market (x402 over-limit hold -> owner approval -> fresh 402 settle)",
+      "seller": "data.demo",
+      "amountUsdc": "3.00",
+      "decision": "Held -> Owner Approved -> Settled",
+      "cumulativeSpentUsdc": "3.25",
+      "holdRequestTxHash": "d3b8e47dc7eab6a38d805937976a10c5f7c70c7b286abf9e36c45fa7f0538010",
+      "ownerApproveHoldTxHash": "d8bf521f8331c4ff4bc523877c0b4a2010f8a245cd63c6bf68b4962c5ea822cd",
+      "settlementTxHash": "3473d66d2bc73802cc59a7df2b8955b77be3ad3f6486fe882ce8b16165aa5905",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3473d66d2bc73802cc59a7df2b8955b77be3ad3f6486fe882ce8b16165aa5905"
+    },
+    {
+      "step": 4,
+      "request": "GET /paid/scrape (unlisted seller)",
+      "seller": "scrape.xyz",
+      "amountUsdc": "0.10",
+      "decision": "Rejected (REJECTED_SELLER — Event only)",
+      "cumulativeSpentUsdc": "3.25",
+      "auditEventTxHash": "451aa27aa34e5d9958ddc6dd13c6ec43f43286d372866775d2c2e44d599bebd4",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/451aa27aa34e5d9958ddc6dd13c6ec43f43286d372866775d2c2e44d599bebd4"
+    },
+    {
+      "step": 5,
+      "request": "POST /paid/summarize (x402)",
+      "seller": "llm.demo",
+      "amountUsdc": "0.20",
+      "decision": "Settled (Auto-approved)",
+      "cumulativeSpentUsdc": "3.45",
+      "txHash": "f468f9e039ab1b54a46c4724103b1b757cae60a2c272a97fc4618beed351d580",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f468f9e039ab1b54a46c4724103b1b757cae60a2c272a97fc4618beed351d580"
+    },
+    {
+      "step": 6,
+      "request": "GET /paid/dataset/secondary (exceeds 5.00 USDC daily cap)",
+      "seller": "data.demo",
+      "amountUsdc": "2.00",
+      "decision": "Rejected (REJECTED_BUDGET — Event only)",
+      "cumulativeSpentUsdc": "3.45",
+      "auditEventTxHash": "1159cf0659a0eb2b74ea6419daaee6d50fc75394a32ee5a476bc9e0e9ed9c256",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/1159cf0659a0eb2b74ea6419daaee6d50fc75394a32ee5a476bc9e0e9ed9c256"
+    }
+  ],
+  "test23Reconciliation": {
+    "matched": true,
+    "onChainSpentTodayUsdc": "3.45",
+    "indexedSpentTodayUsdc": "3.45",
+    "deltaStroops": "0"
+  }
+}

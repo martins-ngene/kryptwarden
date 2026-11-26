@@ -1,0 +1,161 @@
+# KryptWarden
+
+**Policy-enforced Soroban smart wallets for AI agents: on-chain USDC spending rules, human-approved holds, instant kill switch, and zero-XLM x402 payments on Stellar.**
+
+[![Network: Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet%20(Protocol%2030)-0f172a)](https://stellar.expert/explorer/testnet/contract/CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO)
+[![Security: OpenZeppelin v0.8.0](https://img.shields.io/badge/OpenZeppelin-Stellar%20v0.8.0-047857)](./docs/SECURITY_MAINNET_CHECKLIST.md)
+[![Payments: x402 Exact v2](https://img.shields.io/badge/Agentic%20Payments-x402%20v2.32-1d4ed8)](./docs/ARCHITECTURE_DEEP_DIVE.md)
+
+![KryptWarden System Trust Boundary & Zero-Trust Payment Architecture](./docs/assets/system-architecture.png)
+
+---
+
+## Why KryptWarden Exists
+
+AI agents now pay for APIs, LLM inference, and datasets autonomously over HTTP-native protocols like **x402**. Today, giving an agent purchasing power usually means handing its process a raw funded private key — creating three unacceptable risks:
+
+1. **Unlimited Treasury Exposure:** A hallucinating, buggy, or prompt-injected agent can drain the entire wallet in seconds.
+2. **Zero Human Checkpoint:** High-value or unusual purchases settle immediately with no human-in-the-loop gate.
+3. **Mutable Off-Chain Logs:** Spending rules enforced only in an application server can be bypassed or edited if the backend is compromised.
+
+**KryptWarden moves spend authority into a Soroban Custom Account (`__check_auth`) on Stellar:**
+- Funds stay inside an owner-controlled smart wallet (`KryptWardenWallet`), built on **OpenZeppelin Stellar Contracts `v0.8.0`**.
+- Each agent holds only a local `ed25519` capability key with **0 XLM** and **0 USDC**.
+- Payments at or below the agent's threshold settle automatically via **x402**; payments above the threshold reserve budget on-chain and wait in the owner's **Approvals Inbox** for a wallet signature (**silence means no**).
+- Developers add all of this to any TypeScript agent with **one drop-in `kw.fetch()` call**.
+
+---
+
+## Live Stellar Testnet Deployment (Judge Quick-Verify Links)
+
+Every contract and all 6 steps of our Section 3 Research Agent day are live and verifiable right now on Stellar Testnet:
+
+| Component | Stellar Testnet Address / Transaction |
+| :--- | :--- |
+| **`KryptWardenFactory` Contract** | [`CBZF662RUYLPS3UCSRQ2XJHMF6YMFZKHBUXHAIDRYNDAAUXWAGEV5XPR`](https://stellar.expert/explorer/testnet/contract/CBZF662RUYLPS3UCSRQ2XJHMF6YMFZKHBUXHAIDRYNDAAUXWAGEV5XPR) |
+| **Demo `KryptWardenWallet` (Funded w/ Circle USDC)** | [`CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO`](https://stellar.expert/explorer/testnet/contract/CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO) |
+| **Circle Testnet USDC (SEP-41 SAC)** | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| **Auto-Approved x402 Payment (`0.05 USDC` → `search.demo`)** | [`b29fa508...102e`](https://stellar.expert/explorer/testnet/tx/b29fa5082cbd7601e15a1e14c7290a481b371d9198a0994a50f7ee772188102e) |
+| **Zero-XLM Relayer `request_hold` (`3.00 USDC` → `data.demo`)** | [`d3b8e47d...8010`](https://stellar.expert/explorer/testnet/tx/d3b8e47dc7eab6a38d805937976a10c5f7c70c7b286abf9e36c45fa7f0538010) |
+| **Owner Wallet `approve_hold(#3)` Signature** | [`d8bf521f...22cd`](https://stellar.expert/explorer/testnet/tx/d8bf521f8331c4ff4bc523877c0b4a2010f8a245cd63c6bf68b4962c5ea822cd) |
+| **Approved-Hold x402 Settlement (`3.00 USDC` → `data.demo`)** | [`3473d66d...5905`](https://stellar.expert/explorer/testnet/tx/3473d66d2bc73802cc59a7df2b8955b77be3ad3f6486fe882ce8b16165aa5905) |
+| **Policy Rejection (`REJECTED_SELLER` → `scrape.xyz`)** | [`451aa27a...ebd4`](https://stellar.expert/explorer/testnet/tx/451aa27aa34e5d9958ddc6dd13c6ec43f43286d372866775d2c2e44d599bebd4) |
+| **Policy Rejection (`REJECTED_BUDGET` → `data.demo`)** | [`1159cf06...c256`](https://stellar.expert/explorer/testnet/tx/1159cf0659a0eb2b74ea6419daaee6d50fc75394a32ee5a476bc9e0e9ed9c256) |
+
+---
+
+## How KryptWarden Works Under the Hood
+
+![On-Chain Policy Engine & Hold State Machine](./docs/assets/policy-hold-engine.png)
+
+### End-to-End Payment & Hold Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Owner as Human Owner (Dashboard + Wallet)
+    participant Agent as AI Agent (@kryptwarden/sdk)
+    participant API as Paid API (@x402/express)
+    participant Fac as Facilitator + Hold Relayer
+    participant Chain as KryptWardenWallet + USDC SAC
+
+    Agent->>API: kw.fetch("GET /paid/dataset/market")
+    API-->>Agent: 402 Payment Required ($3.00 USDC, payTo: data.demo)
+
+    alt Fast Path (Amount <= Auto-Approve Limit)
+        Agent->>Agent: Sign Soroban Auth Entry (hold_id: None)
+        Agent->>API: Retry + PAYMENT-SIGNATURE header
+        API->>Fac: /verify & /settle (unmodified @x402/stellar)
+        Fac->>Chain: Fee-sponsored USDC.transfer() -> __check_auth() -> OK
+        API-->>Agent: 200 OK + Paid Resource
+    else Hold Path (Amount > Limit, within Daily Budget)
+        Agent->>Fac: POST /relayer/hold (Signed KW_HOLD1 XDR Intent)
+        Fac->>Chain: Free simulate -> Sponsor request_hold() ($3.00 reserved)
+        Chain-->>Owner: Approvals Inbox shows Hold + countdown
+        Owner->>Chain: Sign approve_hold(id) with Stellar Wallet
+        Agent->>API: Fetch fresh 402 & verify (payTo, amount) == Hold
+        Agent->>API: Retry + PAYMENT-SIGNATURE (hold_id: Some(id))
+        API->>Fac: /verify & /settle
+        Fac->>Chain: USDC.transfer() -> __check_auth consumes Hold once -> OK
+        API-->>Agent: 200 OK + Paid Resource
+    end
+```
+
+---
+
+## Monorepo Architecture & Build Design
+
+![Monorepo Build Design & Parallel Workstreams](./docs/assets/monorepo-build-design.png)
+
+| Workspace | Description |
+| :--- | :--- |
+| `contracts/kryptwarden-wallet` | Soroban Custom Account (`__check_auth`), OpenZeppelin `Ownable` (2-step), `Pausable`, `Upgradeable`, holds, UTC rollover, and 22 unit tests (`34 KB` WASM). |
+| `contracts/kryptwarden-factory` | 1-signature deterministic `KryptWardenWallet` factory (`6.5 KB` WASM). |
+| `packages/sdk` (`@kryptwarden/sdk`) | Drop-in `kw.fetch()`, `kryptwarden keygen` & `inspect` CLI, custom-account ScVal auth signer, fresh-402 hold polling, and deterministic typed errors. |
+| `packages/facilitator` | Zero-fork `@x402/stellar` `ExactStellarScheme` facilitator (`:4020`) + rate-limited `/relayer/hold` & `/relayer/rejection` gas sponsor. |
+| `packages/demo-apis` | Paid x402 Stellar endpoints (`search.demo` \$0.05, `llm.demo` \$0.20, `data.demo` \$3.00 / \$2.00) + unlisted `scrape.xyz` (\$0.10) (`:4021`). |
+| `packages/indexer` | Soroban RPC `getEvents` + CAP-71 `sorobanCredentialsAddressV2` XDR decoder, PostgreSQL / PGlite ledger, and on-chain state reconciliation (`:4022`). |
+| `apps/web` | Next.js 15 + Tailwind v4 Owner Dashboard with Stellar Wallets Kit v2, Policy Planner, Live Approvals Inbox, Spend Ledger, and Kill Switch (`:3000`). |
+| `examples/research-agent` | Standalone autonomous research agent executing the 6-step Section 3 day end-to-end. |
+
+---
+
+## One-Function SDK Integration
+
+```typescript
+import { createKryptWarden } from "@kryptwarden/sdk";
+
+const kw = createKryptWarden({
+  walletAddress: process.env.KW_WALLET_ADDRESS!, // C... Soroban smart wallet
+  agentSecretKey: process.env.KW_AGENT_SECRET_KEY!, // Local ed25519 key (0 XLM!)
+  network: "stellar:testnet",
+});
+
+// Auto-approves <= $1.00, pauses for owner approval > $1.00, throws typed errors out-of-policy
+const res = await kw.fetch("http://localhost:4021/paid/search?q=soroban");
+console.log(await res.json());
+```
+
+---
+
+## Local Quickstart (Zero Docker Required)
+
+**Prerequisites:** Node.js `>= 22`, `pnpm >= 10`, Rust `>= 1.84` (`wasm32v1-none`), `stellar-cli >= 28`.
+
+```bash
+# 1. Install all workspace dependencies
+pnpm install
+
+# 2. Run all 23 Soroban contract & factory unit tests + TypeScript SDK tests
+pnpm test:contracts
+pnpm test
+
+# 3. Provision fresh Stellar Testnet contracts + 50 USDC Demo Wallet (or use existing .env)
+node scripts/deploy-testnet.mjs
+
+# 4. Boot Facilitator (:4020), Demo APIs (:4021), Indexer (:4022), and Dashboard (:3000)
+pnpm build
+pnpm dev
+```
+
+Open **`http://localhost:3000`** to inspect the live Demo Wallet, connect Freighter / Varial / Lobstr, deploy a new wallet in one signature, or approve live holds.
+
+To run the full automated 6-step Stellar Testnet x402 & Reconciliation verification (`Tests 22 & 23`):
+
+```bash
+node --env-file=.env scripts/verify-e2e-testnet.mjs
+```
+
+---
+
+## Scope & Product Roadmap
+
+- **Phase 1 (Shipped in Buildathon):** Soroban Custom Account smart wallets, per-agent `ed25519` keys, OpenZeppelin `v0.8.0` controls, USDC budgets & holds, wallet-signed approvals, x402 facilitator + hold relayer, Spend Ledger & reconciliation.
+- **Phase 2 (Roadmap — Weeks 1–6):** WebAuthn Passkeys (`secp256r1`) + OpenZeppelin Relayer gasless mobile approvals, Web Push notifications, active hours, MPP Charge mode, and OpenZeppelin Confidential Tokens (*testnet preview* with named auditor access).
+- **Phase 3 (Roadmap — Week 7+ & Mainnet):** BN254 / Poseidon on-chain ZK under-limit proofs for confidential payments, MPP Session/Channel mode, MCP server wrapper for Claude/Cursor, SEP-55 attested builds, and external security audit.
+
+### Deep-Dive Documentation
+- [Architecture & Build Design Deep Dive](./docs/ARCHITECTURE_DEEP_DIVE.md)
+- [Phase 1 Baseline & Phases 2–3 Roadmap](./docs/PHASE_1_AND_ROADMAP.md)
+- [Security Architecture, Threat Model & Mainnet Checklist](./docs/SECURITY_MAINNET_CHECKLIST.md)
+- [Phase 1 Technical Report & Testnet Verification Evidence](./docs/TECHNICAL_REPORT.md)

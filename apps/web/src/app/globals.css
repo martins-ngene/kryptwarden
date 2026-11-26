@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --border-strong: #64748b;
+  --border-subtle: #cbd5e1;
+  --focus-ring: #0f172a;
+  --brand-emerald: #047857;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: #0f172a;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  line-height: 1.5;
+}
+
+/* Native <dialog> modal scroll containment (modern-web-guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: color-mix(in oklab, #0f172a 55%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+/* Accessible form controls (>= 48px tap targets, >= 1rem font size to prevent iOS zoom, 3:1 border contrast) */
+.kw-input,
+.kw-select,
+.kw-textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  border: 1.5px solid #64748b;
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (pointer: coarse) {
+  .kw-input,
+  .kw-select,
+  .kw-textarea {
+    min-height: 52px;
+  }
+}
+
+.kw-input:focus-visible,
+.kw-select:focus-visible,
+.kw-textarea:focus-visible,
+button:focus-visible,
+a:focus-visible,
+.ledger-table-wrapper:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+.kw-input:user-invalid {
+  border-color: #b91c1c;
+}
+
+/* Responsive @container data table for Spend Ledger (modern-web-guidance: responsive-table) */
+.ledger-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 78vh);
+  container-type: inline-size;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-2: "Seller";
+  --label-3: "Method";
+  --label-4: "Amount";
+  --label-5: "Decision";
+  --label-6: "Reason & Policy";
+  --label-7: "On-Chain Proof";
+}
+
+.ledger-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: #f1f5f9;
+}
+
+.ledger-table tbody th[scope="row"] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #ffffff;
+}
+
+@container (width < 680px) {
+  .ledger-table,
+  .ledger-table thead,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table th,
+  .ledger-table td {
+    display: block;
+  }
+
+  .ledger-table thead {
+    display: none;
+  }
+
+  .ledger-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid #94a3b8;
+    border-radius: 0.625rem;
+    overflow: hidden;
+  }
+
+  .ledger-table tbody th[scope="row"] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #f8fafc;
+    border-block-end: 1px solid #e2e8f0;
+  }
+
+  .ledger-table td {
+    padding: 0.5rem 0.875rem;
+    border-block-end: 1px solid #f1f5f9;
+  }
+
+  .ledger-table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .ledger-table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .ledger-table td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .ledger-table td:nth-child(5)::before {
+    content: var(--label-5) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .ledger-table td:nth-child(6)::before {
+    content: var(--label-6) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+  .ledger-table td:nth-child(7)::before {
+    content: var(--label-7) ": ";
+    font-weight: 600;
+    color: #475569;
+  }
+}
+
+/* Windows High Contrast / Forced Colors Mode support (modern-web-guidance: color) */
+@media (forced-colors: active) {
+  .kw-badge,
+  .kw-card {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "cryptwarden.xyz"
+        }
+      ],
+      "destination": "https://kryptwarden.xyz/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.cryptwarden.xyz"
+        }
+      ],
+      "destination": "https://kryptwarden.xyz/:path*",
+      "permanent": true
+    }
+  ]
+}

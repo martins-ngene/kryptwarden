@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: kryptwarden-facilitator
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install && pnpm --filter @kryptwarden/sdk build && pnpm --filter @kryptwarden/facilitator build
+    startCommand: pnpm --filter @kryptwarden/facilitator start
+    healthCheckPath: /health
+    envVars:
+      - key: STELLAR_NETWORK
+        value: stellar:testnet
+      - key: FACILITATOR_PORT
+        value: 4020
+      - key: FACILITATOR_SIGNER_SECRET
+        sync: false
+
+  - type: web
+    name: kryptwarden-demo-apis
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install && pnpm --filter @kryptwarden/demo-apis build
+    startCommand: pnpm --filter @kryptwarden/demo-apis start
+    healthCheckPath: /health
+    envVars:
+      - key: STELLAR_NETWORK
+        value: stellar:testnet
+      - key: DEMO_APIS_PORT
+        value: 4021
+      - key: FACILITATOR_URL
+        value: https://pay.kryptwarden.xyz
+      - key: SELLER_SEARCH_PUBLIC_KEY
+        sync: false
+      - key: SELLER_LLM_PUBLIC_KEY
+        sync: false
+      - key: SELLER_DATA_PUBLIC_KEY
+        sync: false
+      - key: SELLER_UNLISTED_SCRAPE_PUBLIC_KEY
+        sync: false
+
+  - type: web
+    name: kryptwarden-indexer-api
+    runtime: node
+    plan: starter
+    buildCommand: pnpm install && pnpm --filter @kryptwarden/sdk build && pnpm --filter @kryptwarden/indexer build
+    startCommand: pnpm --filter @kryptwarden/indexer start
+    healthCheckPath: /health
+    envVars:
+      - key: INDEXER_PORT
+        value: 4022
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kryptwarden-postgres
+          property: connectionString
+
+databases:
+  - name: kryptwarden-postgres
+    plan: basic-256mb
