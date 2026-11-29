@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CheckCircle, Coins, Hourglass, Pause, Play, Prohibit, Wallet, X } from "@phosphor-icons/react";
 import type { DashboardAgent, DashboardHold } from "@/lib/api";
 import { type Activity, agentColor, countdown, fmtUsdc, nowSecs, timeAgo, usdc } from "./derive";
-import { consoleHref } from "./Sidebar";
+import Link from "next/link";
+import { ROUTES } from "./Sidebar";
 import { resolveColor, useChart } from "./theme";
 
 const ACT_ICON = { auto: CheckCircle, approved: Coins, rejected: Prohibit, withdraw: Wallet };
 
 type Props = {
-  walletId: string;
+  onNavigate: () => void;
   holds: DashboardHold[];
   agents: DashboardAgent[];
   activity: Activity[];
@@ -21,7 +22,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function RightRail({ walletId, holds, agents, activity, loading, busy, onDecide, onToggleAgent, onClose }: Props) {
+export function RightRail({ onNavigate, holds, agents, activity, loading, busy, onDecide, onToggleAgent, onClose }: Props) {
   const t = useChart();
   const [now, setNow] = useState(nowSecs);
   const pending = holds.filter((h) => h.status === "Pending");
@@ -41,9 +42,9 @@ export function RightRail({ walletId, holds, agents, activity, loading, busy, on
       <section id="bw-approvals" aria-labelledby="apr-h">
         <div className="bw-rail-head" data-intro="rail">
           <h2 id="apr-h">Approvals</h2>
-          <a className="bw-link" href={consoleHref("inbox", walletId)}>
+          <Link className="bw-link" href={ROUTES.approvals} onClick={onNavigate}>
             Inbox
-          </a>
+          </Link>
         </div>
         {pending.length === 0 ? (
           <p className="bw-rail-empty" data-intro="rail">
@@ -86,9 +87,9 @@ export function RightRail({ walletId, holds, agents, activity, loading, busy, on
       <section id="bw-activity" aria-labelledby="act-h">
         <div className="bw-rail-head" data-intro="rail">
           <h2 id="act-h">Activity</h2>
-          <a className="bw-link" href={consoleHref("ledger", walletId)}>
+          <Link className="bw-link" href={ROUTES.ledger} onClick={onNavigate}>
             Ledger
-          </a>
+          </Link>
         </div>
         {activity.length === 0 ? (
           <p className="bw-rail-empty" data-intro="rail">
@@ -120,9 +121,9 @@ export function RightRail({ walletId, holds, agents, activity, loading, busy, on
       <section aria-labelledby="ag-h">
         <div className="bw-rail-head" data-intro="rail">
           <h2 id="ag-h">Agents</h2>
-          <a className="bw-link" href={consoleHref("register", walletId)}>
+          <Link className="bw-link" href={ROUTES.register} onClick={onNavigate}>
             Add
-          </a>
+          </Link>
         </div>
         {agents.length === 0 ? (
           <p className="bw-rail-empty" data-intro="rail">
@@ -138,12 +139,12 @@ export function RightRail({ walletId, holds, agents, activity, loading, busy, on
                     {a.name.slice(0, 1).toUpperCase()}
                     <span className="bw-online" data-status={a.status} />
                   </span>
-                  <span className="bw-rail-text">
+                  <Link className="bw-rail-text bw-agent-link" href={`${ROUTES.agents}?agent=${a.agentPublicKey}`} onClick={onNavigate}>
                     <span className="bw-rail-title">{a.name}</span>
                     <span className="bw-rail-time">
                       {a.status} · {fmtUsdc(usdc(a.remainingBudgetUsdc))} left
                     </span>
-                  </span>
+                  </Link>
                   {canToggle && (
                     <button
                       className="bw-icon-btn bw-agent-toggle"

@@ -49,42 +49,58 @@ export function Counter({ value, decimals = 0, className }: { value: number; dec
 
 /**
  * Pointer-follow spotlight + subtle magnetic tilt for every `[data-fx]` card inside `root`.
- * Writes --mx/--my for the CSS radial highlight; tilts only on fine pointers.
+ * Event-delegated, so cards rendered later (after data loads, on route change) work too.
  */
 export function useCardFx(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const host = root.current;
     if (!host || prefersReducedMotion()) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    const cleanups: (() => void)[] = [];
+    const tilters = new WeakMap<HTMLElement, { rx: (v: number) => void; ry: (v: number) => void }>();
+    let current: HTMLElement | null = null;
 
-    host.querySelectorAll<HTMLElement>("[data-fx]").forEach((card) => {
-      const tilt = card.dataset.fx === "tilt" && fine;
-      const rx = tilt ? gsap.quickTo(card, "rotationX", { duration: 0.6, ease: "power3" }) : null;
-      const ry = tilt ? gsap.quickTo(card, "rotationY", { duration: 0.6, ease: "power3" }) : null;
-      if (tilt) gsap.set(card, { transformPerspective: 900 });
+    const tiltFor = (card: HTMLElement) => {
+      if (!fine || card.dataset.fx !== "tilt") return null;
+      let t = tilters.get(card);
+      if (!t) {
+        gsap.set(card, { transformPerspective: 900 });
+        t = {
+          rx: gsap.quickTo(card, "rotationX", { duration: 0.6, ease: "power3" }),
+          ry: gsap.quickTo(card, "rotationY", { duration: 0.6, ease: "power3" }),
+        };
+        tilters.set(card, t);
+      }
+      return t;
+    };
+    const release = (card: HTMLElement | null) => {
+      const t = card && tilters.get(card);
+      if (t) (t.rx(0), t.ry(0));
+    };
 
-      const move = (e: PointerEvent) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--mx", `${px * 100}%`);
-        card.style.setProperty("--my", `${py * 100}%`);
-        rx?.((0.5 - py) * 7);
-        ry?.((px - 0.5) * 9);
-      };
-      const leave = () => {
-        rx?.(0);
-        ry?.(0);
-      };
-      card.addEventListener("pointermove", move);
-      card.addEventListener("pointerleave", leave);
-      cleanups.push(() => {
-        card.removeEventListener("pointermove", move);
-        card.removeEventListener("pointerleave", leave);
-      });
-    });
-    return () => cleanups.forEach((c) => c());
+    const move = (e: PointerEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>("[data-fx]");
+      if (card !== current) release(current);
+      current = card;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", `${px * 100}%`);
+      card.style.setProperty("--my", `${py * 100}%`);
+      const t = tiltFor(card);
+      t?.rx((0.5 - py) * 7);
+      t?.ry((px - 0.5) * 9);
+    };
+    const leave = () => {
+      release(current);
+      current = null;
+    };
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    return () => {
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
+    };
   }, [root]);
 }
 

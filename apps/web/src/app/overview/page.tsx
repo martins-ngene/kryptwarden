@@ -1,13 +1,8 @@
-import type { Metadata } from "next";
-import "@fontsource-variable/inter";
-import "./overview.css";
-import OverviewDashboard from "@/components/overview/OverviewDashboard";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Overview · KryptWarden",
-  description: "Live spend, approvals and policy decisions for your KryptWarden smart wallet and its AI agents.",
-};
-
-export default function OverviewPage() {
-  return <OverviewDashboard />;
+/** The overview moved to "/". Keep old links (and ?wallet=) working. */
+export default async function OverviewRedirect({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const wallet = typeof sp.wallet === "string" ? `?wallet=${encodeURIComponent(sp.wallet)}` : "";
+  redirect(`/${wallet}`);
 }

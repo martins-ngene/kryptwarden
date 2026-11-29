@@ -5,6 +5,8 @@ import { shortAddr } from "./derive";
 import type { ThemeName } from "./theme";
 
 type Props = {
+  section: string;
+  page: string;
   theme: ThemeName;
   pending: number;
   paused?: boolean;
@@ -30,9 +32,13 @@ export function Topbar(p: Props) {
           <Sidebar size={20} />
         </button>
         <ol className="bw-crumbs" aria-label="Breadcrumb">
-          <li className="bw-crumb-muted">Dashboards</li>
-          <li aria-hidden className="bw-crumb-muted">/</li>
-          <li aria-current="page">Overview</li>
+          <li className="bw-crumb-muted">{p.section}</li>
+          <li aria-hidden className="bw-crumb-muted">
+            /
+          </li>
+          <li aria-current="page" key={p.page}>
+            {p.page}
+          </li>
         </ol>
         {p.paused !== undefined && (
           <button
@@ -67,7 +73,7 @@ export function Topbar(p: Props) {
           <Bell size={20} />
           {p.pending > 0 && <span className="bw-badge">{p.pending}</span>}
         </button>
-        <button className="bw-icon-btn" onClick={p.onToggleRail} aria-label="Toggle approvals panel">
+        <button className="bw-icon-btn" onClick={p.onToggleRail} aria-label="Toggle activity panel">
           <Sidebar size={20} style={{ transform: "scaleX(-1)" }} />
         </button>
         {p.owner ? (
