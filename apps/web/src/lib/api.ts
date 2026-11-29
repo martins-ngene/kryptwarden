@@ -122,3 +122,22 @@ export async function saveAgentMetadata(opts: {
     }
   ).catch(() => {});
 }
+
+export async function fetchWalletLedger(
+  walletAddress: string,
+  filters: { agent?: string; seller?: string; status?: "Settled" | "Rejected" | "all" } = {}
+): Promise<DashboardLedgerRow[]> {
+  const qs = new URLSearchParams();
+  if (filters.agent) qs.set("agent", filters.agent);
+  if (filters.seller) qs.set("seller", filters.seller);
+  if (filters.status && filters.status !== "all") qs.set("status", filters.status);
+  const suffix = qs.toString() ? `?${qs}` : "";
+  const res = await fetch(`${INDEXER_API_URL}/wallets/${walletAddress}/ledger${suffix}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch spend ledger (${res.status}): ${await res.text()}`);
+  }
+  const body = (await res.json()) as { items: DashboardLedgerRow[] };
+  return body.items;
+}

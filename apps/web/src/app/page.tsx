@@ -21,7 +21,7 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
-import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { ModalDialog } from "@/components/ModalDialog";
 import { PolicyPlannerCard } from "@/components/PolicyPlannerCard";
@@ -93,6 +93,20 @@ export default function KryptWardenDashboardPage() {
   const [editAutoLimit, setEditAutoLimit] = useState<string>("1.00");
   const [revokingAgent, setRevokingAgent] = useState<DashboardAgent | null>(null);
   const [confirmKillSwitchOpen, setConfirmKillSwitchOpen] = useState<boolean>(false);
+
+  // Deep links from the Overview dashboard: /?tab=inbox&wallet=C...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab === "overview" || tab === "inbox" || tab === "register" || tab === "ledger" || tab === "setup") {
+      setActiveTab(tab);
+    }
+    const wallet = params.get("wallet");
+    if (wallet && StellarSdk.StrKey.isValidContract(wallet)) {
+      setActiveWalletId(wallet);
+      setWalletInputDraft(wallet);
+    }
+  }, []);
 
   // Live polling query (refreshes every 3s so Approvals Inbox & Spend Ledger stay real-time)
   const {
@@ -600,6 +614,13 @@ export default function KryptWardenDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`/overview?wallet=${activeWalletId}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+            >
+              Overview
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
             {overview?.reconciliation ? (
               <ReconciliationBadge
                 matched={overview.reconciliation.matched}

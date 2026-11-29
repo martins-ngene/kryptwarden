@@ -27,7 +27,7 @@ AI agents now pay for APIs, LLM inference, and datasets autonomously over HTTP-n
 
 ---
 
-## Live Stellar Testnet Deployment (Judge Quick-Verify Links)
+## Live Stellar Testnet Deployment
 
 Every contract and all 6 steps of our Section 3 Research Agent day are live and verifiable right now on Stellar Testnet:
 

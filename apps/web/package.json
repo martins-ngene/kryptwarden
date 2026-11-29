@@ -2,7 +2,7 @@
   "name": "@kryptwarden/web",
   "version": "0.1.0",
   "private": true,
-  "description": "KryptWarden Owner Dashboard — Fintech spend controls, live approvals inbox, policy planner, and audit ledger for AI agents on Stellar",
+  "description": "KryptWarden Owner Dashboard \u2014 Fintech spend controls, live approvals inbox, policy planner, and audit ledger for AI agents on Stellar",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -12,13 +12,18 @@
   },
   "dependencies": {
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@gsap/react": "^2.1.2",
+    "@phosphor-icons/react": "^2.1.10",
     "@stellar/stellar-sdk": "^17.4.0",
     "@tanstack/react-query": "^5.74.0",
     "clsx": "^2.1.1",
+    "gsap": "^3.13.0",
     "lucide-react": "^0.503.0",
     "next": "^15.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "recharts": "^3.2.1",
     "tailwind-merge": "^3.2.0"
   },
   "devDependencies": {
