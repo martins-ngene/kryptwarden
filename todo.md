@@ -28,5 +28,6 @@
 
 ## Day 6 & Day 7: End-to-End Verification (Tests 22–23), Security Docs & Submission Polish
 - [x] Verify Test 22 (live x402 E2E) and Test 23 (dashboard reconciliation 100% match) + automated test suites
-- [x] Write `README.md`, `docs/SECURITY_MAINNET_CHECKLIST.md`, and `docs/TECHNICAL_REPORT.md` with real Testnet tx hashes
-- [x] Finalize Vercel (`apps/web/vercel.json`) + Render (`render.yaml`) deployment configurations
+- [x] Write `README.md`, `docs/SECURITY_MAINNET_CHECKLIST.md`, and `docs/TECHNICAL_REPORT.md` with real Testnet tx hashes & self-contained local SVG badges
+- [x] Finalize Vercel (`apps/web/vercel.json`), Render (`render.yaml`), and GitHub Actions CI/CD (`.github/workflows/ci.yml`, `.github/workflows/cd.yml`) configurations
+- [x] Replace external badge URLs with crisp local SVG badges (`docs/assets/badges/*.svg`) and add GitHub Actions CI/CD + SEP-55 attestation workflows (`.github/workflows/ci.yml`, `.github/workflows/cd.yml`)
