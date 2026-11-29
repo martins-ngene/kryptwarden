@@ -15,8 +15,11 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@gsap/react": "^2.1.2",
     "@phosphor-icons/react": "^2.1.10",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@stellar/stellar-sdk": "^17.4.0",
     "@tanstack/react-query": "^5.74.0",
+    "aos": "^2.3.4",
     "clsx": "^2.1.1",
     "gsap": "^3.13.0",
     "lucide-react": "^0.503.0",
@@ -24,14 +27,17 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "recharts": "^3.2.1",
-    "tailwind-merge": "^3.2.0"
+    "tailwind-merge": "^3.2.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@tailwindcss/postcss": "^4.1.4",
+    "@types/aos": "^3.0.8",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
-    "@playwright/test": "^1.52.0",
+    "@types/three": "^0.187.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3"

@@ -56,14 +56,6 @@ export const useShell = () => {
   return s;
 };
 
-/** Old console links (/?tab=inbox) → new routes. */
-const LEGACY_TABS: Record<string, string> = {
-  overview: ROUTES.agents,
-  inbox: ROUTES.approvals,
-  register: ROUTES.register,
-  ledger: ROUTES.ledger,
-  setup: ROUTES.wallet,
-};
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
@@ -114,14 +106,12 @@ function ShellInner({ children }: { children: ReactNode }) {
     lg.addEventListener("change", sync);
     xl.addEventListener("change", sync);
 
-    const tab = new URLSearchParams(window.location.search).get("tab");
-    if (window.location.pathname === "/" && tab && LEGACY_TABS[tab]) router.replace(LEGACY_TABS[tab]);
 
     return () => {
       lg.removeEventListener("change", sync);
       xl.removeEventListener("change", sync);
     };
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.bwTheme = theme;

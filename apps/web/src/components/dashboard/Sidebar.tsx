@@ -21,12 +21,12 @@ import { shortAddr } from "./derive";
 import { CopyButton } from "./ui";
 
 export const ROUTES = {
-  overview: "/",
-  approvals: "/approvals",
-  agents: "/agents",
-  register: "/agents/new",
-  ledger: "/ledger",
-  wallet: "/wallet",
+  overview: "/dashboard",
+  approvals: "/dashboard/approvals",
+  agents: "/dashboard/agents",
+  register: "/dashboard/agents/new",
+  ledger: "/dashboard/ledger",
+  wallet: "/dashboard/wallet",
 } as const;
 
 export const NAV: { group: string; items: { href: string; label: string; icon: Icon; badge?: "pending" }[] }[] = [
@@ -48,10 +48,14 @@ export const NAV: { group: string; items: { href: string; label: string; icon: I
   },
 ];
 
-/** Longest matching route wins, so /agents/new doesn't also light up /agents. */
+/** Longest matching route wins, so /dashboard/agents/new doesn't also light up /dashboard/agents. */
 export function activeHref(pathname: string) {
   const all = NAV.flatMap((g) => g.items.map((i) => i.href));
-  return all.filter((h) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0] ?? "/";
+  return (
+    all
+      .filter((h) => (h === ROUTES.overview ? pathname === h : pathname === h || pathname.startsWith(`${h}/`)))
+      .sort((a, b) => b.length - a.length)[0] ?? ROUTES.overview
+  );
 }
 
 const EXPLORER = "https://stellar.expert/explorer/testnet/contract/";
@@ -88,7 +92,7 @@ export function Sidebar({ walletId, paused, reconciled, pending, onClose, onNavi
 
   return (
     <nav className="bw-sidebar" aria-label="Primary">
-      <Link href="/" className="bw-brand" data-intro="side" onClick={onNavigate}>
+      <Link href={ROUTES.overview} className="bw-brand" data-intro="side" onClick={onNavigate}>
         <KwMark />
         <span>KryptWarden</span>
         <button
