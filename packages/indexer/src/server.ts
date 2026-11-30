@@ -100,16 +100,29 @@ export async function createIndexerBundle(opts: {
 
   let pollTimer: NodeJS.Timeout | null = null;
   if (opts.enableBackgroundPoll !== false) {
+    let ticking = false;
     const tick = async () => {
+      // A first back-fill can take longer than one interval; never run two passes at once
+      if (ticking) return;
+      ticking = true;
       try {
         const res = await db.query<{ wallet_address: string }>(
           `SELECT wallet_address FROM tracked_wallets`
         );
         for (const row of res.rows) {
-          await syncNow(row.wallet_address);
+          try {
+            await syncNow(row.wallet_address);
+          } catch (err) {
+            // Keep polling the other wallets; this one is retried on the next tick
+            console.warn(
+              `[indexer] sync failed for ${row.wallet_address}: ${err instanceof Error ? err.message : String(err)}`
+            );
+          }
         }
-      } catch {
-        // Keep background poller resilient across transient RPC hiccups
+      } catch (err) {
+        console.warn(`[indexer] poll failed: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        ticking = false;
       }
     };
     void tick();
