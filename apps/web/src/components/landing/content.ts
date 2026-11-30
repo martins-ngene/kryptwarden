@@ -85,8 +85,9 @@ const kw = createKryptWarden({
 });
 
 // <= $1.00 settles instantly. Above it, waits for you.
-const res = await kw.fetch("https://api.example/paid/search?q=soroban");`;
+const res = await kw.fetch("https://demo-apis.kryptwarden.xyz/paid/search?q=soroban");`;
 
+export const INSTALL = "npm install @kryptwarden/sdk";
 export const KEYGEN = "npx @kryptwarden/sdk keygen --out .env.agent";
 
 /** The shared demo wallet. Demo links pin it via ?wallet= so they never open a wallet you connected earlier. */

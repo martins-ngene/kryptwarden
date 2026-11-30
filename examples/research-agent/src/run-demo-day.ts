@@ -15,8 +15,9 @@ dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 const WALLET_ADDRESS = process.env.KW_WALLET_ADDRESS!;
 const AGENT_SECRET = process.env.KW_AGENT_SECRET_KEY!;
 const NETWORK = (process.env.STELLAR_NETWORK || "stellar:testnet") as Network;
-const FACILITATOR_URL = process.env.FACILITATOR_URL || "http://localhost:4020";
-const DEMO_APIS_URL = process.env.DEMO_APIS_URL || "http://localhost:4021";
+// Hosted Testnet stack by default; the repo .env (local quickstart) points these at localhost
+const FACILITATOR_URL = process.env.FACILITATOR_URL || undefined; // SDK default: https://pay.kryptwarden.xyz
+const DEMO_APIS_URL = process.env.DEMO_APIS_URL || "https://demo-apis.kryptwarden.xyz";
 
 if (!WALLET_ADDRESS || !AGENT_SECRET) {
   console.error("Missing KW_WALLET_ADDRESS or KW_AGENT_SECRET_KEY in .env");

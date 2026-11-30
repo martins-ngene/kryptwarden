@@ -27,7 +27,7 @@ import {
   X,
   type Icon,
 } from "@phosphor-icons/react";
-import { CONTRACTS, DEMO_HREF, EXPLORER, FEATURES, KEYGEN, LEGACY_TABS, NAV_LINKS, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
+import { CONTRACTS, DEMO_HREF, EXPLORER, FEATURES, INSTALL, KEYGEN, LEGACY_TABS, NAV_LINKS, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
 import { sceneState } from "./sceneState";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -511,11 +511,18 @@ export default function Landing() {
               <p className="kl-lead" data-aos="fade-up">
                 Swap <code>fetch</code> for <code>kw.fetch</code>. The SDK handles 402 challenges, signs Soroban auth entries, waits on holds and re-fetches a fresh 402 before settling, so a seller can&apos;t bait-and-switch the price.
               </p>
-              <button className="kl-cmd" onClick={() => copy(KEYGEN, "keygen")} data-aos="fade-up" aria-label="Copy keygen command">
-                <span className="kl-cmd-prompt">$</span>
-                <code>{KEYGEN}</code>
-                {copied === "keygen" ? <Check size={16} /> : <Copy size={16} />}
-              </button>
+              <div className="kl-cmds" data-aos="fade-up">
+                <button className="kl-cmd" onClick={() => copy(INSTALL, "install")} aria-label="Copy install command">
+                  <span className="kl-cmd-prompt">$</span>
+                  <code>{INSTALL}</code>
+                  {copied === "install" ? <Check size={16} /> : <Copy size={16} />}
+                </button>
+                <button className="kl-cmd" onClick={() => copy(KEYGEN, "keygen")} aria-label="Copy keygen command">
+                  <span className="kl-cmd-prompt">$</span>
+                  <code>{KEYGEN}</code>
+                  {copied === "keygen" ? <Check size={16} /> : <Copy size={16} />}
+                </button>
+              </div>
             </div>
             <div className="kl-code" data-aos="zoom-in-up">
               <div className="kl-code-bar">

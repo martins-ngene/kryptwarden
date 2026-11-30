@@ -49,12 +49,15 @@ const kw = createKryptWarden({
 });
 
 // Drop-in fetch: settles <= auto-approve limit, waits for your approval above it
-const res = await kw.fetch("https://demo.kryptwarden.xyz/paid/search?q=stellar");
+const res = await kw.fetch("https://demo-apis.kryptwarden.xyz/paid/search?q=stellar");
 const data = await res.json();`;
-  const cli = `# 1. Generate the agent key on the agent's machine
+  const cli = `# 1. Install the SDK in your agent project
+npm install @kryptwarden/sdk
+
+# 2. Generate the agent key on the agent's machine (0 XLM needed)
 npx @kryptwarden/sdk keygen --out .env.agent
 
-# 2. Register its public key in Register Agent, then run it
+# 3. Register its public key in Register Agent, then run it
 node --env-file=.env.agent agent.mjs`;
 
   return (

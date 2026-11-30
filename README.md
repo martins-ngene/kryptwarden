@@ -112,6 +112,15 @@ sequenceDiagram
 
 ## One-Function SDK Integration
 
+[`@kryptwarden/sdk`](https://www.npmjs.com/package/@kryptwarden/sdk) is published on npm with build provenance. Full API: [`packages/sdk/README.md`](./packages/sdk/README.md).
+
+```bash
+npm install @kryptwarden/sdk
+npx @kryptwarden/sdk keygen --out .env.agent   # local agent key, needs 0 XLM
+```
+
+Register the printed public key under **Register Agent** at [kryptwarden.xyz](https://www.kryptwarden.xyz), then:
+
 ```typescript
 import { createKryptWarden } from "@kryptwarden/sdk";
 
@@ -122,9 +131,11 @@ const kw = createKryptWarden({
 });
 
 // Auto-approves <= $1.00, pauses for owner approval > $1.00, throws typed errors out-of-policy
-const res = await kw.fetch("http://localhost:4021/paid/search?q=soroban");
+const res = await kw.fetch("https://demo-apis.kryptwarden.xyz/paid/search?q=soroban");
 console.log(await res.json());
 ```
+
+On Testnet the SDK uses the hosted hold & rejection relayer (`https://pay.kryptwarden.xyz`) by default. Set `relayerUrl` (or `FACILITATOR_URL`) to point at your own, as the local quickstart below does.
 
 ---
 
@@ -144,6 +155,7 @@ pnpm test
 node scripts/deploy-testnet.mjs
 
 # 4. Boot Facilitator (:4020), Demo APIs (:4021), Indexer (:4022), and Dashboard (:3000)
+#    (.env points the SDK and dashboard at these local services instead of the hosted ones)
 pnpm build
 pnpm dev
 ```
