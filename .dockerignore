@@ -1,0 +1,20 @@
+# Keep the build context small and free of secrets.
+# Dockerfile.services copies only root manifests, package manifests and packages/.
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+.git
+.github
+.pglite
+.env
+.env.*
+RESUME.md
+**/RESUME.md
+Claude outputs
+contracts
+docs
+deployments
+scripts
+packages/*/src/__tests__

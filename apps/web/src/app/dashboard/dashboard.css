@@ -118,8 +118,11 @@ html[data-bw-theme="dark"] { background: #333; color-scheme: dark; }
 
 .bw-sidebar, .bw-rail {
   height: 100%; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent;
 }
+
+/* Scrollbar colours per dashboard theme (rules live in globals.css) */
+html:has(.bw[data-theme="light"]) { --sb-thumb: rgb(10 127 174 / 0.32); --sb-thumb-hover: rgb(10 127 174 / 0.7); --sb-track: #ffffff; color-scheme: light; }
+html:has(.bw[data-theme="dark"]) { --sb-thumb: rgb(51 209 255 / 0.3); --sb-thumb-hover: rgb(51 209 255 / 0.65); --sb-track: #333333; color-scheme: dark; }
 .bw-sidebar { width: var(--side-w); padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; }
 
 .bw-brand { display: flex; align-items: center; gap: 8px; padding: 4px; }

@@ -1,0 +1,51 @@
+# Fly.io app: indexer + spend API (secret: DATABASE_URL, set by `fly mpg attach`)
+# Deploy from the repo root:  fly deploy --config fly.indexer.toml --ha=false
+# Secrets are NOT stored here; see docs/DEPLOY_FLY.md.
+app = "kryptwarden-indexer"
+primary_region = "fra"
+swap_size_mb = 256
+
+[build]
+  dockerfile = "Dockerfile.services"
+
+  [build.args]
+    PKG = "@kryptwarden/indexer"
+
+[env]
+  NODE_OPTIONS = "--max-old-space-size=192"
+  STELLAR_NETWORK = "stellar:testnet"
+  STELLAR_RPC_URL = "https://soroban-testnet.stellar.org"
+  STELLAR_NETWORK_PASSPHRASE = "Test SDF Network ; September 2015"
+  INDEXER_PORT = "4022"
+  ALLOWED_ORIGINS = "https://kryptwarden.xyz,https://www.kryptwarden.xyz"
+  USDC_SAC_CONTRACT_ID = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+  KRYPTWARDEN_DEMO_WALLET_ID = "CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO"
+  KW_AGENT_PUBLIC_KEY = "GA5AJS25Q4JXCYFCRZOSC4JF2CBTWTPLLJHCIY2BQYC4O7RGTFQUP57J"
+  SELLER_SEARCH_PUBLIC_KEY = "GCHRL24OMYFAXGPGLJCIU74ZFKMIPG2P7I3OIEVM436KTQBQHX3CJ4Q2"
+  SELLER_LLM_PUBLIC_KEY = "GA6K555A3E7VJDZX2O4WEIPPN67K2V4PHW3HIZOIOH7OKPQ35EEC7ES3"
+  SELLER_DATA_PUBLIC_KEY = "GB2TWY2XJE5OY33VPOQSOY6IDJ7OOUO6ZKAIAOHOJNTXIG3CAJ4ROORF"
+  SELLER_UNLISTED_SCRAPE_PUBLIC_KEY = "GCR2AFLRWQW5JWUZEQECG7E3YKIWZIOTB6XGCPHXOP2N2E4PYUWJLL63"
+
+[http_service]
+  internal_port = 4022
+  force_https = true
+  # Always on: payments must not wait for a cold start, and the poller must keep running
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

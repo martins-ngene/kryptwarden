@@ -111,7 +111,7 @@ Every technology below is categorized by whether it comes **directly from the Pr
 
 ### C. Event Indexer, Spend API & Database (`packages/indexer`)
 9. **Fastify (or Express 5) + Drizzle ORM + PostgreSQL (`pg`)** *(Refined from Brief's "Node.js / NestJS, PostgreSQL")* —
-   - **Why PostgreSQL:** Matches the brief (`PostgreSQL for the indexer`), reliable ACID transactions for idempotent `(tx_hash, event_index)` indexing, deploys cleanly on Neon/Supabase/Render.
+   - **Why PostgreSQL:** Matches the brief (`PostgreSQL for the indexer`), reliable ACID transactions for idempotent `(tx_hash, event_index)` indexing, deploys cleanly on Fly.io Managed Postgres (production) or Neon/Supabase.
    - **Why Fastify/Express + Drizzle ORM instead of NestJS:** NestJS introduces heavy decorator/DI boilerplate and slower cold-starts in a 7-day solo/agent buildathon, whereas Fastify/Express + Drizzle ORM is pure TypeScript, shares types directly with `apps/web` and `packages/sdk` with zero codegen lag, and runs migrations in milliseconds. *(Note: Can be kept as NestJS if you specifically want NestJS decorators/modules!)*
 
 ### D. Owner Dashboard Web App (`apps/web`)

@@ -1,0 +1,43 @@
+# Fly.io app: x402 facilitator + zero-XLM hold relayer (secret: FACILITATOR_SIGNER_SECRET)
+# Deploy from the repo root:  fly deploy --config fly.facilitator.toml --ha=false
+# Secrets are NOT stored here; see docs/DEPLOY_FLY.md.
+app = "kryptwarden-facilitator"
+primary_region = "fra"
+swap_size_mb = 256
+
+[build]
+  dockerfile = "Dockerfile.services"
+
+  [build.args]
+    PKG = "@kryptwarden/facilitator"
+
+[env]
+  NODE_OPTIONS = "--max-old-space-size=192"
+  STELLAR_NETWORK = "stellar:testnet"
+  STELLAR_RPC_URL = "https://soroban-testnet.stellar.org"
+  FACILITATOR_PORT = "4020"
+  ALLOWED_ORIGINS = "https://kryptwarden.xyz,https://www.kryptwarden.xyz"
+
+[http_service]
+  internal_port = 4020
+  force_https = true
+  # Always on: payments must not wait for a cold start
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

@@ -1,0 +1,48 @@
+# Fly.io app: paid x402 demo seller APIs (no secrets)
+# Deploy from the repo root:  fly deploy --config fly.demo-apis.toml --ha=false
+# Secrets are NOT stored here; see docs/DEPLOY_FLY.md.
+app = "kryptwarden-demo-apis"
+primary_region = "fra"
+swap_size_mb = 256
+
+[build]
+  dockerfile = "Dockerfile.services"
+
+  [build.args]
+    PKG = "@kryptwarden/demo-apis"
+
+[env]
+  NODE_OPTIONS = "--max-old-space-size=192"
+  STELLAR_NETWORK = "stellar:testnet"
+  STELLAR_RPC_URL = "https://soroban-testnet.stellar.org"
+  DEMO_APIS_PORT = "4021"
+  FACILITATOR_URL = "https://kryptwarden-facilitator.fly.dev"
+  ALLOWED_ORIGINS = "https://kryptwarden.xyz,https://www.kryptwarden.xyz"
+  SELLER_SEARCH_PUBLIC_KEY = "GCHRL24OMYFAXGPGLJCIU74ZFKMIPG2P7I3OIEVM436KTQBQHX3CJ4Q2"
+  SELLER_LLM_PUBLIC_KEY = "GA6K555A3E7VJDZX2O4WEIPPN67K2V4PHW3HIZOIOH7OKPQ35EEC7ES3"
+  SELLER_DATA_PUBLIC_KEY = "GB2TWY2XJE5OY33VPOQSOY6IDJ7OOUO6ZKAIAOHOJNTXIG3CAJ4ROORF"
+  SELLER_UNLISTED_SCRAPE_PUBLIC_KEY = "GCR2AFLRWQW5JWUZEQECG7E3YKIWZIOTB6XGCPHXOP2N2E4PYUWJLL63"
+
+[http_service]
+  internal_port = 4021
+  force_https = true
+  # Always on: payments must not wait for a cold start
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 200
+    hard_limit = 250
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

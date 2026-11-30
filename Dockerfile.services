@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1.7
+# ==============================================================================
+# KryptWarden backend services image (facilitator, indexer, demo-apis)
+#
+# One Dockerfile for all three Fly apps. Each fly.<service>.toml passes:
+#   PKG      workspace package name, e.g. @kryptwarden/indexer
+#
+# Only the chosen package and its workspace dependency (@kryptwarden/sdk) are
+# installed and built; `pnpm deploy` then writes a self-contained copy with
+# production dependencies only, which is all the runtime image contains.
+# ==============================================================================
+
+ARG NODE_VERSION=22
+
+FROM node:${NODE_VERSION}-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    CI=true
+RUN corepack enable && corepack prepare pnpm@10.33.0 --activate
+WORKDIR /app
+
+# ------------------------------------------------------------------------------
+FROM base AS build
+ARG PKG
+RUN test -n "$PKG" || (echo "Build arg PKG is required" && exit 1)
+
+# Manifests first so the dependency layer is cached across source edits
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/sdk/package.json packages/sdk/
+COPY packages/facilitator/package.json packages/facilitator/
+COPY packages/indexer/package.json packages/indexer/
+COPY packages/demo-apis/package.json packages/demo-apis/
+COPY apps/web/package.json apps/web/
+COPY examples/research-agent/package.json examples/research-agent/
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --filter "${PKG}..."
+
+COPY packages ./packages
+RUN pnpm --filter "${PKG}..." run build
+
+# Self-contained production bundle: the package, its built workspace deps, prod node_modules
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm --filter "${PKG}" deploy --legacy --prod /out
+
+# ------------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /out /app
+USER node
+CMD ["node", "dist/server.js"]

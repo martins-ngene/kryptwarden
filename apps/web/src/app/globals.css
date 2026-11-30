@@ -177,3 +177,35 @@ a:focus-visible,
     border: 1px solid CanvasText;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Themed scrollbars (landing + dashboard). Colours come from --sb-* variables,
+   which each theme sets on <html>: blue thumb, page-coloured track.
+   Chrome/Edge/Safari use the ::-webkit-scrollbar rules (rounded pill thumb);
+   Firefox, which has no such pseudo-elements, uses scrollbar-color instead.
+   --------------------------------------------------------------------------- */
+:root {
+  --sb-thumb: rgb(10 127 174 / 0.35);
+  --sb-thumb-hover: rgb(10 127 174 / 0.7);
+  --sb-track: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html, html * { scrollbar-color: var(--sb-thumb) var(--sb-track); }
+  .bw-sidebar, .bw-rail { scrollbar-width: thin; }
+}
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
+::-webkit-scrollbar-thumb {
+  background-color: var(--sb-thumb);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--sb-thumb-hover); }
+::-webkit-scrollbar-thumb:active { background-color: var(--sb-thumb-hover); border-width: 2px; }
+::-webkit-scrollbar-corner { background: transparent; }
+/* Inner panes and code blocks get a slimmer bar with a clear track */
+.bw-sidebar::-webkit-scrollbar, .bw-rail::-webkit-scrollbar, pre::-webkit-scrollbar { width: 8px; height: 8px; }
+.bw-sidebar::-webkit-scrollbar-thumb, .bw-rail::-webkit-scrollbar-thumb, pre::-webkit-scrollbar-thumb { border-width: 2px; }
+.bw-sidebar::-webkit-scrollbar-track, .bw-rail::-webkit-scrollbar-track, pre::-webkit-scrollbar-track { background: transparent; }

@@ -164,7 +164,7 @@ flowchart LR
     subgraph CD["CD & Provenance Release (.github/workflows/cd.yml)"]
         D1["SEP-55 WASM Build Attestation + GitHub Release (on v* tags)"]
         D2["Vercel Dashboard Deploy (kryptwarden.xyz)"]
-        D3["Render Services Deploy (Facilitator + Demo APIs + Indexer)"]
+        D3["Fly.io Services Deploy (Facilitator + Demo APIs + Indexer, Managed Postgres)"]
     end
 
     S1 --> D1

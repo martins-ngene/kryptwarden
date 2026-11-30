@@ -1,4 +1,4 @@
-name: CD — Verified WASM Attestation & Cloud Deployment
+name: CD — Verified WASM Attestation & Cloud Deployment (Vercel + Fly.io)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_cloud:
-        description: "Trigger Vercel + Render cloud deployments"
+        description: "Trigger Vercel + Fly.io cloud deployments"
         required: false
         default: true
         type: boolean
@@ -103,8 +103,8 @@ jobs:
             --title "KryptWarden ${{ github.ref_name }}" \
             --generate-notes
 
-  deploy-cloud-services:
-    name: Deploy Web (Vercel) & Backend Services (Render)
+  deploy-web:
+    name: Deploy Owner Dashboard (Vercel)
     needs: verify-before-release
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
@@ -114,9 +114,6 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      RENDER_FACILITATOR_HOOK: ${{ secrets.RENDER_FACILITATOR_DEPLOY_HOOK }}
-      RENDER_DEMO_APIS_HOOK: ${{ secrets.RENDER_DEMO_APIS_DEPLOY_HOOK }}
-      RENDER_INDEXER_HOOK: ${{ secrets.RENDER_INDEXER_DEPLOY_HOOK }}
     steps:
       - uses: actions/checkout@v4
 
@@ -139,18 +136,33 @@ jobs:
           npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
           npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
 
-      - name: Trigger Render service deploy hooks (when configured)
+  deploy-fly-services:
+    name: Deploy ${{ matrix.service }} (Fly.io)
+    needs: verify-before-release
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy_cloud == true)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [facilitator, indexer, demo-apis]
+    concurrency:
+      group: fly-${{ matrix.service }}
+      cancel-in-progress: false
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      # --ha=false keeps one machine per app: it stays inside the free allowance and
+      # the indexer's background poller never runs twice.
+      - name: Deploy to Fly.io (when FLY_API_TOKEN is configured)
         run: |
-          for pair in \
-            "facilitator:$RENDER_FACILITATOR_HOOK" \
-            "demo-apis:$RENDER_DEMO_APIS_HOOK" \
-            "indexer:$RENDER_INDEXER_HOOK"; do
-            svc="${pair%%:*}"
-            hook="${pair#*:}"
-            if [ -n "$hook" ]; then
-              echo "Triggering Render deploy for $svc..."
-              curl -fsSL -X POST "$hook" >/dev/null
-            else
-              echo "Skipping Render $svc deploy hook (secret not set)."
-            fi
-          done
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "Skipping Fly deploy: FLY_API_TOKEN not set in repository secrets."
+            exit 0
+          fi
+          flyctl deploy --config fly.${{ matrix.service }}.toml --remote-only --ha=false

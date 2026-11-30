@@ -270,7 +270,7 @@ export default function Landing() {
         </nav>
         <div className="kl-nav-end">
           <ThemeButton theme={theme} onToggle={toggleTheme} />
-          <Link href="/dashboard" className="kl-btn kl-btn-accent kl-magnetic">
+          <Link target="_blank" rel="noopener noreferrer" href="/dashboard" className="kl-btn kl-btn-accent kl-magnetic">
             Launch app
           </Link>
           <button className="kl-menu-btn" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}>
@@ -297,7 +297,7 @@ export default function Landing() {
               </li>
             ))}
             <li>
-              <Link href="/dashboard" className="kl-btn kl-btn-accent kl-btn-lg">
+              <Link target="_blank" rel="noopener noreferrer" href="/dashboard" onClick={() => setMenu(false)} className="kl-btn kl-btn-accent kl-btn-lg">
                 Launch app <ArrowRight size={18} />
               </Link>
             </li>
@@ -335,7 +335,7 @@ export default function Landing() {
               </p>
               {/* (3) Honest, low-risk call to action */}
               <div className="kl-hero-ctas">
-                <Link href={DEMO_HREF} className="kl-btn kl-btn-light kl-btn-lg kl-magnetic">
+                <Link target="_blank" rel="noopener noreferrer" href={DEMO_HREF} className="kl-btn kl-btn-light kl-btn-lg kl-magnetic">
                   Explore the live demo <ArrowRight size={18} />
                 </Link>
                 <a href="#how" className="kl-btn kl-btn-glass kl-btn-lg">
@@ -486,7 +486,7 @@ export default function Landing() {
               })}
             </ul>
             <div className="kl-center" data-aos="fade-up">
-              <Link href={DEMO_HREF} className="kl-btn kl-btn-glass kl-btn-lg">
+              <Link target="_blank" rel="noopener noreferrer" href={DEMO_HREF} className="kl-btn kl-btn-glass kl-btn-lg">
                 Explore the demo wallet <ArrowRight size={18} />
               </Link>
             </div>
@@ -593,7 +593,7 @@ export default function Landing() {
               Give your agents a wallet <span className="kl-accent">with a warden.</span>
             </h2>
             <div className="kl-hero-ctas kl-center">
-              <Link href="/dashboard" className="kl-btn kl-btn-accent kl-btn-lg kl-magnetic">
+              <Link target="_blank" rel="noopener noreferrer" href="/dashboard" className="kl-btn kl-btn-accent kl-btn-lg kl-magnetic">
                 Launch app <ArrowRight size={18} />
               </Link>
               <Link href="/dashboard/agents/new" className="kl-btn kl-btn-glass kl-btn-lg">

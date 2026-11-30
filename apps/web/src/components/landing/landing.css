@@ -5,6 +5,9 @@
 
 html:has(.kl) { background: #050608; scroll-behavior: smooth; }
 html[data-kl-theme="light"]:has(.kl) { background: #f5f7fa; color-scheme: light; }
+/* Scrollbar colours per landing theme (rules live in globals.css) */
+html:has(.kl) { --sb-thumb: rgb(51 209 255 / 0.36); --sb-thumb-hover: rgb(51 209 255 / 0.65); --sb-track: #050608; color-scheme: dark; }
+html[data-kl-theme="light"]:has(.kl) { --sb-thumb: rgb(10 127 174 / 0.3); --sb-thumb-hover: rgb(10 127 174 / 0.65); --sb-track: #f5f7fa; color-scheme: light; }
 @media (prefers-reduced-motion: reduce) { html:has(.kl) { scroll-behavior: auto; } }
 
 .kl {
@@ -443,3 +446,4 @@ html[data-kl-theme="light"] .kl-logo .kl-logo-dark { display: none; }
 html[data-kl-theme="light"] .kl-outline { -webkit-text-stroke-color: rgba(15, 23, 42, 0.07); }
 html[data-kl-theme="light"] .kl-demo[data-phase="settled"] .kl-demo-approve { color: #fff; }
 @media (max-width: 640px) { .kl-nav-end .kl-theme-btn { display: none; } }
+.kl-code pre { --sb-thumb: rgb(51 209 255 / 0.3); --sb-thumb-hover: rgb(51 209 255 / 0.65); }

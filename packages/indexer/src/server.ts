@@ -11,6 +11,20 @@ import { createDatabase, type QueryExecutor } from "./db.js";
 import { syncWalletEvents } from "./poller.js";
 import { listLiveHoldsForWallet, reconcileWalletState } from "./reconcile.js";
 
+/**
+ * CORS: in production set ALLOWED_ORIGINS (comma-separated) so only the dashboard's origins
+ * can call this API from a browser. Unset = allow all, for local development.
+ * Server-to-server callers (agents, the facilitator client) send no Origin and are unaffected.
+ */
+function corsOptions(): cors.CorsOptions | undefined {
+  const origins = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return origins.length ? { origin: origins } : undefined;
+}
+
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
 
@@ -103,7 +117,7 @@ export async function createIndexerBundle(opts: {
   }
 
   const app = express();
-  app.use(cors());
+  app.use(cors(corsOptions()));
   app.use(express.json({ limit: "64kb" }));
 
   async function getSellerMap(): Promise<Map<string, string>> {
