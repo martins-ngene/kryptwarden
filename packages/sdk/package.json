@@ -1,6 +1,6 @@
 {
   "name": "@kryptwarden/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Policy-enforced Stellar smart wallet SDK and CLI for AI agents: x402 payments with on-chain budgets, owner-approved holds and zero-XLM agent keys",
   "keywords": [
     "stellar",
