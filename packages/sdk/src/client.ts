@@ -39,7 +39,10 @@ export interface KryptWardenConfig {
   network?: Network;
   /** Optional custom Soroban RPC URL */
   rpcUrl?: string;
-  /** Hold & Rejection Relayer base URL (defaults to self-hosted facilitator URL) */
+  /**
+   * Hold & Rejection Relayer base URL. Defaults to `FACILITATOR_URL` from the environment, then to
+   * the hosted Testnet relayer (`https://pay.kryptwarden.xyz`). Required on any other network.
+   */
   relayerUrl?: string;
   /** Expected SEP-41 USDC SAC contract ID (defaults to network Circle USDC SAC) */
   usdcAssetAddress?: string;
@@ -121,6 +124,27 @@ export interface KryptWardenClient {
   getSummary: () => Promise<OnChainAgentSummary>;
 }
 
+/** Hosted KryptWarden hold & rejection relayer for Stellar Testnet. */
+export const DEFAULT_TESTNET_RELAYER_URL = "https://pay.kryptwarden.xyz";
+
+/**
+ * Relayer URL precedence: explicit config → `FACILITATOR_URL` env → hosted Testnet relayer.
+ * There is no hosted relayer for other networks, so one must be configured explicitly there.
+ */
+export function resolveRelayerUrl(network: Network, explicit?: string): string {
+  const fromEnv = typeof process !== "undefined" ? process.env?.FACILITATOR_URL : undefined;
+  const url =
+    explicit?.trim() ||
+    fromEnv?.trim() ||
+    (network === ("stellar:testnet" as Network) ? DEFAULT_TESTNET_RELAYER_URL : "");
+  if (!url) {
+    throw new Error(
+      `No KryptWarden relayer configured for ${network}. Pass \`relayerUrl\` to createKryptWarden() or set FACILITATOR_URL.`
+    );
+  }
+  return url.replace(/\/+$/, "");
+}
+
 export function createKryptWarden(config: KryptWardenConfig): KryptWardenClient {
   if (!StrKey.isValidContract(config.walletAddress)) {
     throw new Error(`Invalid KryptWarden wallet contract address: ${config.walletAddress}`);
@@ -131,10 +155,7 @@ export function createKryptWarden(config: KryptWardenConfig): KryptWardenClient 
   const networkPassphrase = getNetworkPassphrase(network);
   const rpcUrl = config.rpcUrl ?? getRpcUrl(network);
   const expectedUsdc = config.usdcAssetAddress ?? getUsdcAddress(network);
-  const relayerUrl = (config.relayerUrl ?? process.env.FACILITATOR_URL ?? "http://localhost:4020").replace(
-    /\/+$/,
-    ""
-  );
+  const relayerUrl = resolveRelayerUrl(network, config.relayerUrl);
   const pollMs = config.holdPollIntervalMs ?? 2_000;
   const baseFetch = config.fetchImpl ?? globalThis.fetch;
 

@@ -1,7 +1,29 @@
 {
   "name": "@kryptwarden/sdk",
   "version": "0.1.0",
-  "description": "Policy-enforced Stellar smart wallet SDK and CLI for AI agents (x402 + owner-approved holds)",
+  "description": "Policy-enforced Stellar smart wallet SDK and CLI for AI agents: x402 payments with on-chain budgets, owner-approved holds and zero-XLM agent keys",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "x402",
+    "ai-agents",
+    "agentic-payments",
+    "smart-wallet",
+    "usdc",
+    "spending-limits",
+    "kryptwarden"
+  ],
+  "homepage": "https://www.kryptwarden.xyz",
+  "bugs": {
+    "url": "https://github.com/martins-ngene/kryptwarden/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martins-ngene/kryptwarden.git",
+    "directory": "packages/sdk"
+  },
+  "license": "MIT",
+  "author": "Martins Ngene",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,13 +34,27 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/__tests__",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "prepublishOnly": "pnpm run clean && pnpm run build && pnpm run test"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.4.0",
