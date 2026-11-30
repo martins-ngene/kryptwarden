@@ -111,7 +111,7 @@ These are baked in at build time, so the redeploy is required.
 ```bash
 fly certs add pay.kryptwarden.xyz  -a kryptwarden-facilitator
 fly certs add api.kryptwarden.xyz  -a kryptwarden-indexer
-fly certs add apis.kryptwarden.xyz -a kryptwarden-demo-apis
+fly certs add demo-apis.kryptwarden.xyz -a kryptwarden-demo-apis
 fly certs show pay.kryptwarden.xyz -a kryptwarden-facilitator   # shows the DNS records to add
 ```
 
