@@ -7,6 +7,15 @@
 [![Agentic Payments x402 v2.32](./docs/assets/badges/x402.svg)](./docs/ARCHITECTURE_DEEP_DIVE.md)
 [![Verification 23/23 Passing](./docs/assets/badges/tests-passing.svg)](./docs/TECHNICAL_REPORT.md)
 
+**Live:** [Dashboard & demo](https://www.kryptwarden.xyz) · [SDK on npm](https://www.npmjs.com/package/@kryptwarden/sdk) (`npm i @kryptwarden/sdk`) · [Releases (attested contract WASMs)](https://github.com/martins-ngene/kryptwarden/releases)
+
+| Hosted service (Stellar Testnet) | URL |
+| :--- | :--- |
+| Owner dashboard | https://www.kryptwarden.xyz |
+| x402 facilitator & zero-XLM hold relayer | https://pay.kryptwarden.xyz |
+| Indexer & spend API | https://api.kryptwarden.xyz |
+| Paid demo seller APIs | https://demo-apis.kryptwarden.xyz |
+
 ![KryptWarden System Trust Boundary & Zero-Trust Payment Architecture](./docs/assets/system-architecture.png)
 
 ---
