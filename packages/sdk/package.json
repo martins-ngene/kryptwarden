@@ -28,7 +28,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "kryptwarden": "./dist/cli.js"
+    "kryptwarden": "dist/cli.js"
   },
   "exports": {
     ".": {
@@ -39,7 +39,8 @@
   },
   "files": [
     "dist",
-    "!dist/__tests__",
+    "src",
+    "!**/__tests__",
     "README.md",
     "LICENSE"
   ],
