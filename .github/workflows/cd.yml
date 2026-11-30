@@ -178,9 +178,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # npm provenance: links the published package to this commit and workflow
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # npm Trusted Publishing: GitHub's OIDC identity replaces a long-lived NPM_TOKEN,
+      # so no secret is stored and account 2FA never needs bypassing. Also signs provenance.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -194,16 +194,15 @@ jobs:
           cache: "pnpm"
           registry-url: "https://registry.npmjs.org"
 
+      # Trusted Publishing needs npm >= 11.5.1; Node 22 ships npm 10
+      - run: npm install -g npm@latest
+
       - run: pnpm install --frozen-lockfile --filter "@kryptwarden/sdk..."
 
       # Publishes only when the tag matches package.json and that version is not on npm yet
-      - name: Publish (when NPM_TOKEN is configured)
+      - name: Publish via Trusted Publishing
         working-directory: packages/sdk
         run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "Skipping npm publish: NPM_TOKEN not set in repository secrets."
-            exit 0
-          fi
           VERSION=$(node -p "require('./package.json').version")
           if [ "${GITHUB_REF_NAME#v}" != "$VERSION" ]; then
             echo "Skipping npm publish: tag $GITHUB_REF_NAME does not match @kryptwarden/sdk@$VERSION."

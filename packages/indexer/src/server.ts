@@ -11,6 +11,21 @@ import { createDatabase, type QueryExecutor } from "./db.js";
 import { syncWalletEvents } from "./poller.js";
 import { listLiveHoldsForWallet, reconcileWalletState } from "./reconcile.js";
 
+/** Readable one-line error: Stellar RPC rejects with plain `{ code, message }` objects, not Errors. */
+function describeError(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  if (err && typeof err === "object") {
+    const e = err as { code?: unknown; message?: unknown };
+    if (e.message !== undefined) return e.code !== undefined ? `RPC ${String(e.code)}: ${String(e.message)}` : String(e.message);
+    try {
+      return JSON.stringify(err).slice(0, 500);
+    } catch {
+      /* fall through */
+    }
+  }
+  return String(err);
+}
+
 /**
  * CORS: in production set ALLOWED_ORIGINS (comma-separated) so only the dashboard's origins
  * can call this API from a browser. Unset = allow all, for local development.
@@ -115,12 +130,12 @@ export async function createIndexerBundle(opts: {
           } catch (err) {
             // Keep polling the other wallets; this one is retried on the next tick
             console.warn(
-              `[indexer] sync failed for ${row.wallet_address}: ${err instanceof Error ? err.message : String(err)}`
+              `[indexer] sync failed for ${row.wallet_address}: ${describeError(err)}`
             );
           }
         }
       } catch (err) {
-        console.warn(`[indexer] poll failed: ${err instanceof Error ? err.message : String(err)}`);
+        console.warn(`[indexer] poll failed: ${describeError(err)}`);
       } finally {
         ticking = false;
       }
