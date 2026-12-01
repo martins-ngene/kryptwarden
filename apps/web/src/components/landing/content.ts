@@ -2,11 +2,15 @@
 
 export const EXPLORER = "https://stellar.expert/explorer/testnet";
 
-export const NAV_LINKS = [
+/** Developer portal (apps/docs), deployed separately on Vercel. */
+export const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL || "https://developers.kryptwarden.xyz";
+
+export const NAV_LINKS: { href: string; label: string; external?: boolean }[] = [
   { href: "#product", label: "Product" },
   { href: "#how", label: "How it works" },
   { href: "#developers", label: "Developers" },
   { href: "#testnet", label: "Testnet" },
+  { href: DOCS_URL, label: "Docs", external: true },
 ];
 
 export const STATS = [

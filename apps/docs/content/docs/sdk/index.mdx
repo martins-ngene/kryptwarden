@@ -1,0 +1,68 @@
+---
+title: Overview
+description: "@kryptwarden/sdk: pay x402 APIs from a KryptWarden wallet, within policy."
+---
+
+Package: [`@kryptwarden/sdk` on npm](https://www.npmjs.com/package/@kryptwarden/sdk)
+
+The SDK is a wrapper around `fetch`. When a server answers `402 Payment Required`, it pays from the agent's KryptWarden wallet, within the policy the owner set, and retries the request.
+
+```bash
+npm install @kryptwarden/sdk
+```
+
+- Node.js 20 or newer, ESM only.
+- Published with npm provenance from GitHub Actions.
+- MIT licence.
+
+## Minimal example
+
+```ts
+import { createKryptWarden } from "@kryptwarden/sdk";
+
+const kw = createKryptWarden({
+  walletAddress: process.env.KW_WALLET_ADDRESS!,
+  agentSecretKey: process.env.KW_AGENT_SECRET_KEY!,
+  network: "stellar:testnet",
+});
+
+const res = await kw.fetch("https://demo-apis.kryptwarden.xyz/paid/search?q=soroban");
+```
+
+## Configuration
+
+<TypeTable
+  type={{
+    walletAddress: { type: 'string', required: true, description: 'Your KryptWarden smart wallet contract ID (C…).' },
+    agentSecretKey: { type: 'string', required: true, description: 'The agent’s ed25519 secret (S…), from keygen. Needs 0 XLM.' },
+    network: { type: '"stellar:testnet" | "stellar:pubnet"', default: '"stellar:testnet"', description: 'CAIP-2 network ID.' },
+    rpcUrl: { type: 'string', default: 'network default', description: 'Soroban RPC URL.' },
+    relayerUrl: {
+      type: 'string',
+      default: 'FACILITATOR_URL env, else https://pay.kryptwarden.xyz on Testnet',
+      description: 'Relayer for holds and rejection records. Required on networks other than Testnet.',
+    },
+    usdcAssetAddress: { type: 'string', default: 'Circle USDC for the network', description: 'The SEP-41 asset the agent is allowed to pay in.' },
+    holdPollIntervalMs: { type: 'number', default: '2000', description: 'How often to check a pending hold.' },
+    maxHoldWaitMs: { type: 'number', default: 'until the hold expires', description: 'Stop waiting sooner. Fails closed with HOLD_EXPIRED.' },
+    onHoldCreated: { type: '(info: HoldLifecycleNotification) => void', description: 'Called when a payment becomes a hold.' },
+    fetchImpl: { type: 'typeof fetch', default: 'globalThis.fetch', description: 'Custom fetch, e.g. with a proxy or timeouts.' },
+  }}
+/>
+
+## Environment variables
+
+The SDK reads only one variable itself: `FACILITATOR_URL`, as the relayer when `relayerUrl` isn't set. The examples in these docs use these names by convention:
+
+| Variable | Value |
+|---|---|
+| `KW_WALLET_ADDRESS` | The wallet's `C…` contract ID |
+| `KW_AGENT_SECRET_KEY` | The agent secret, written by `keygen` |
+| `KW_AGENT_PUBLIC_KEY` | The agent's `G…` key, written by `keygen` |
+
+## Next
+
+- [API reference](/docs/sdk/api-reference)
+- [Errors](/docs/sdk/errors)
+- [CLI](/docs/sdk/cli)
+- [Pay with the SDK](/docs/guides/pay-with-the-sdk): patterns for real agents.

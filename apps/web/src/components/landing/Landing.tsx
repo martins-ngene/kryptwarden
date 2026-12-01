@@ -27,7 +27,7 @@ import {
   X,
   type Icon,
 } from "@phosphor-icons/react";
-import { CONTRACTS, DEMO_HREF, EXPLORER, FEATURES, INSTALL, KEYGEN, LEGACY_TABS, NAV_LINKS, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
+import { CONTRACTS, DEMO_HREF, DOCS_URL, EXPLORER, FEATURES, INSTALL, KEYGEN, LEGACY_TABS, NAV_LINKS, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
 import { sceneState } from "./sceneState";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -263,7 +263,7 @@ export default function Landing() {
         <Logo />
         <nav aria-label="Primary" className="kl-nav-links">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href}>
+            <a key={l.href} href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
               {l.label}
             </a>
           ))}
@@ -291,7 +291,7 @@ export default function Landing() {
           <ul>
             {NAV_LINKS.map((l) => (
               <li key={l.href}>
-                <a href={l.href} onClick={() => setMenu(false)}>
+                <a href={l.href} onClick={() => setMenu(false)} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                   {l.label}
                 </a>
               </li>
@@ -523,6 +523,18 @@ export default function Landing() {
                   {copied === "keygen" ? <Check size={16} /> : <Copy size={16} />}
                 </button>
               </div>
+              <div className="kl-dev-actions" data-aos="fade-up">
+                <a href={`${DOCS_URL}/docs/quickstart`} target="_blank" rel="noopener noreferrer" className="kl-btn kl-btn-accent kl-btn-lg kl-magnetic">
+                  Read the quickstart
+                </a>
+                <a href={`${DOCS_URL}/docs`} target="_blank" rel="noopener noreferrer" className="kl-btn kl-btn-glass kl-btn-lg">
+                  Developer docs
+                </a>
+              </div>
+              <p className="kl-dev-note" data-aos="fade-up">
+                SDK and REST API reference, contract errors and addresses, and a 15-minute end-to-end test on your own wallet at{" "}
+                <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">developers.kryptwarden.xyz</a>.
+              </p>
             </div>
             <div className="kl-code" data-aos="zoom-in-up">
               <div className="kl-code-bar">
@@ -634,7 +646,9 @@ export default function Landing() {
           </nav>
           <nav aria-label="Build">
             <h3>Build</h3>
-            <a href="#developers">SDK quick start</a>
+            <a href={`${DOCS_URL}/docs`} target="_blank" rel="noopener noreferrer">Developer docs</a>
+            <a href={`${DOCS_URL}/docs/quickstart`} target="_blank" rel="noopener noreferrer">Quickstart</a>
+            <a href={`${DOCS_URL}/docs/api`} target="_blank" rel="noopener noreferrer">API reference</a>
             <Link href="/dashboard/agents/new">Register an agent</Link>
             <Link href="/dashboard/wallet">Deploy a wallet</Link>
           </nav>

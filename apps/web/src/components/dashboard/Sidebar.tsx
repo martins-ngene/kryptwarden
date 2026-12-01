@@ -17,6 +17,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { STELLAR_CONFIG } from "@/lib/stellar";
+import { DOCS_URL } from "../landing/content";
 import { shortAddr } from "./derive";
 import { CopyButton } from "./ui";
 
@@ -161,6 +162,26 @@ export function Sidebar({ walletId, paused, reconciled, pending, onClose, onNavi
           ].map(([label, id]) => (
             <li key={label} data-intro="side">
               <a className="bw-nav-row" href={`${EXPLORER}${id}`} target="_blank" rel="noreferrer">
+                <ArrowSquareOut size={20} />
+                <span>{label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="bw-nav-group">
+        <p className="bw-nav-title" data-intro="side">
+          Developers
+        </p>
+        <ul>
+          {[
+            ["Docs & quickstart", `${DOCS_URL}/docs/quickstart`],
+            ["SDK reference", `${DOCS_URL}/docs/sdk`],
+            ["API reference", `${DOCS_URL}/docs/api`],
+          ].map(([label, href]) => (
+            <li key={label} data-intro="side">
+              <a className="bw-nav-row" href={href} target="_blank" rel="noopener noreferrer">
                 <ArrowSquareOut size={20} />
                 <span>{label}</span>
               </a>

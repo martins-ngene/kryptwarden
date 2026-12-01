@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* KryptWarden theme: the same cyan as the landing page and dashboard. */
+:root {
+  --color-fd-primary: #0b84ad;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #0b84ad;
+  --kw-accent: #0b84ad;
+}
+
+.dark {
+  --color-fd-background: #050608;
+  --color-fd-card: #0b0d11;
+  --color-fd-popover: #0b0d11;
+  --color-fd-secondary: #11141a;
+  --color-fd-muted: #11141a;
+  --color-fd-accent: #141922;
+  --color-fd-border: rgb(255 255 255 / 0.09);
+  --color-fd-primary: #33d1ff;
+  --color-fd-primary-foreground: #031016;
+  --color-fd-ring: #33d1ff;
+  --kw-accent: #33d1ff;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+  scrollbar-color: color-mix(in oklab, var(--color-fd-foreground) 22%, transparent) transparent;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--kw-accent) 35%, transparent);
+}

@@ -1,0 +1,63 @@
+---
+title: Network & addresses
+description: Everything deployed on Stellar Testnet, and the hosted endpoints.
+icon: Network
+---
+
+## Network
+
+| | |
+|---|---|
+| Network | Stellar **Testnet** (CAIP-2 `stellar:testnet`) |
+| Passphrase | `Test SDF Network ; September 2015` |
+| Soroban RPC | `https://soroban-testnet.stellar.org` |
+| Explorer | [stellar.expert/explorer/testnet](https://stellar.expert/explorer/testnet) |
+
+## Hosted endpoints
+
+| Service | URL | Docs |
+|---|---|---|
+| Dashboard | `https://www.kryptwarden.xyz/dashboard` | [Create a wallet](/docs/guides/create-a-wallet) |
+| Facilitator & relayer | `https://pay.kryptwarden.xyz` | [Facilitator API](/docs/api/facilitator) |
+| Spend API (indexer) | `https://api.kryptwarden.xyz` | [Spend API](/docs/api/spend-api) |
+| Paid demo sellers | `https://demo-apis.kryptwarden.xyz` | [Demo sellers](/docs/api/demo-sellers) |
+| Developer portal | `https://developers.kryptwarden.xyz` | You're here |
+
+Every service answers `GET /health`.
+
+## Contracts
+
+| Contract | ID |
+|---|---|
+| Factory | `CBZF662RUYLPS3UCSRQ2XJHMF6YMFZKHBUXHAIDRYNDAAUXWAGEV5XPR` |
+| Demo wallet | `CBRSOOZPMVB3SX6LPRG6ESCRBOPP6G4OZHVIQUNCVRQPNMCUE5BB4NVO` |
+| USDC (Circle, Stellar Asset Contract) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
+
+| Wasm | Hash |
+|---|---|
+| Wallet | `987a855c28281980c78a009a199efbbcd04690b21f624b0bca413af2a3210090` |
+
+The USDC classic asset is `USDC:GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`. Release builds of both contracts are attested with SEP-55 and attached to the [GitHub releases](https://github.com/martins-ngene/kryptwarden/releases).
+
+## Accounts
+
+| Role | Address |
+|---|---|
+| Facilitator / relayer (pays fees) | `GAB2H5E5MOU2GTD73HD24WF2OETJVPUJG7AVXQPF2TYOCUAU6NXD6R6W` |
+| Demo wallet owner | `GCCG6PYBCOXY7DEHPIUNI4YXQ4EXVVW45F76OYLGJZN25G3SPJTUJS3K` |
+| Demo agent | `GA5AJS25Q4JXCYFCRZOSC4JF2CBTWTPLLJHCIY2BQYC4O7RGTFQUP57J` |
+
+## Demo sellers
+
+These are the payees behind `demo-apis.kryptwarden.xyz`. The dashboard's **Register agent** form lists the first three as allowed sellers. `scrape.xyz` is left off on purpose, so you can watch the contract refuse it.
+
+| Seller | Address | Endpoints | Price |
+|---|---|---|---|
+| `search.demo` | `GCHRL24OMYFAXGPGLJCIU74ZFKMIPG2P7I3OIEVM436KTQBQHX3CJ4Q2` | `GET /paid/search` | 0.05 USDC |
+| `llm.demo` | `GA6K555A3E7VJDZX2O4WEIPPN67K2V4PHW3HIZOIOH7OKPQ35EEC7ES3` | `POST /paid/summarize` | 0.20 USDC |
+| `data.demo` | `GB2TWY2XJE5OY33VPOQSOY6IDJ7OOUO6ZKAIAOHOJNTXIG3CAJ4ROORF` | `GET /paid/dataset/market`<br />`GET /paid/dataset/secondary` | 3.00 USDC<br />2.00 USDC |
+| `scrape.xyz` | `GCR2AFLRWQW5JWUZEQECG7E3YKIWZIOTB6XGCPHXOP2N2E4PYUWJLL63` | `GET /paid/scrape` | 0.10 USDC |
+
+## Units
+
+USDC has 7 decimals on Stellar. Contract values and SDK fields ending in `Stroops` are in the smallest unit: `1 USDC = 10,000,000`. Fields ending in `Usdc` are decimal strings such as `"0.20"` or `"3.00"`.

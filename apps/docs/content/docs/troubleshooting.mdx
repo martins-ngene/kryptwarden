@@ -1,0 +1,36 @@
+---
+title: Troubleshooting
+description: Common problems and how to fix them.
+icon: LifeBuoy
+---
+
+<Accordions>
+<Accordion title="Approving a hold fails in the dashboard">
+  Only the wallet's owner can approve. If you're looking at the public demo wallet while connected with your own account, the dashboard says who the owner is. Deploy your own wallet (see the [Quickstart](/docs/quickstart#path-b-run-an-agent-on-your-own-wallet-about-15-minutes)) and use that.
+</Accordion>
+<Accordion title="AGENT_REVOKED on the first payment">
+  The key isn't registered on the wallet you passed. Check `KW_WALLET_ADDRESS` is the `C…` wallet where you registered the agent, and that you pasted the `G…` key from the same `.env.agent` the agent is using. `keygen` overwrites its file, so running it twice gives a new key.
+</Accordion>
+<Accordion title="The agent hangs on a payment">
+  It's waiting on a hold. Open **Approvals** in the dashboard. Use `onHoldCreated` to be told when this happens and `maxHoldWaitMs` to cap the wait.
+</Accordion>
+<Accordion title="REJECTED_BUDGET, but I've barely spent anything">
+  Open holds count against the budget until they settle, are denied or expire. Check `reservedHoldsStroops` in `kw.getSummary()`. Days are UTC, so the reset may not be at your midnight.
+</Accordion>
+<Accordion title="Deposit fails: no trustline or not enough USDC">
+  Your owner account needs a USDC trustline (issuer `GBBD47IF…LFLA5`) and Testnet USDC from the [Circle faucet](https://faucet.circle.com/), plus some XLM from [Friendbot](https://lab.stellar.org/account/fund?network=test) for fees.
+</Accordion>
+<Accordion title="A seller's payments fail at settlement">
+  The seller's address needs a USDC trustline. Also check their facilitator allows a high enough fee: custom-account payments need more than the common 50,000-stroop ceiling.
+</Accordion>
+<Accordion title="The ledger is missing older payments">
+  Public Soroban RPC keeps events for about 7 days. The indexer stores what it saw, but if a wallet wasn't tracked within that window, those older events can't be fetched. Balances and policies are always read live, so they're unaffected.
+</Accordion>
+<Accordion title="FACILITATOR_ERROR">
+  A network or relayer problem, a malformed `402`, or an asset other than USDC. Check `GET https://pay.kryptwarden.xyz/health`, then retry with backoff.
+</Accordion>
+</Accordions>
+
+## Still stuck?
+
+Open an issue on [GitHub](https://github.com/martins-ngene/kryptwarden/issues) with the wallet address, the agent's public key and `err.requestId`. Never include a secret key.

@@ -7,11 +7,12 @@
 [![Agentic Payments x402 v2.32](./docs/assets/badges/x402.svg)](./docs/ARCHITECTURE_DEEP_DIVE.md)
 [![Verification 23/23 Passing](./docs/assets/badges/tests-passing.svg)](./docs/TECHNICAL_REPORT.md)
 
-**Live:** [Dashboard & demo](https://www.kryptwarden.xyz) · [SDK on npm](https://www.npmjs.com/package/@kryptwarden/sdk) (`npm i @kryptwarden/sdk`) · [Releases (attested contract WASMs)](https://github.com/martins-ngene/kryptwarden/releases)
+**Live:** [Dashboard & demo](https://www.kryptwarden.xyz) · [Developer docs](https://developers.kryptwarden.xyz) · [SDK on npm](https://www.npmjs.com/package/@kryptwarden/sdk) (`npm i @kryptwarden/sdk`) · [Releases (attested contract WASMs)](https://github.com/martins-ngene/kryptwarden/releases)
 
 | Hosted service (Stellar Testnet) | URL |
 | :--- | :--- |
 | Owner dashboard | https://www.kryptwarden.xyz |
+| Developer portal (docs, quickstart, API reference) | https://developers.kryptwarden.xyz |
 | x402 facilitator & zero-XLM hold relayer | https://pay.kryptwarden.xyz |
 | Indexer & spend API | https://api.kryptwarden.xyz |
 | Paid demo seller APIs | https://demo-apis.kryptwarden.xyz |
@@ -105,6 +106,7 @@ sequenceDiagram
 | `packages/facilitator` | Zero-fork `@x402/stellar` `ExactStellarScheme` facilitator (`:4020`) + rate-limited `/relayer/hold` & `/relayer/rejection` gas sponsor. |
 | `packages/demo-apis` | Paid x402 Stellar endpoints (`search.demo` \$0.05, `llm.demo` \$0.20, `data.demo` \$3.00 / \$2.00) + unlisted `scrape.xyz` (\$0.10) (`:4021`). |
 | `packages/indexer` | Soroban RPC `getEvents` + CAP-71 `sorobanCredentialsAddressV2` XDR decoder, PostgreSQL / PGlite ledger, and on-chain state reconciliation (`:4022`). |
+| `apps/docs` | Fumadocs developer portal: quickstart, concepts, guides, SDK / REST / contract reference (`:3001`, [developers.kryptwarden.xyz](https://developers.kryptwarden.xyz)). |
 | `apps/web` | Next.js 15 + Tailwind v4 Owner Dashboard with Stellar Wallets Kit v2, Policy Planner, Live Approvals Inbox, Spend Ledger, and Kill Switch (`:3000`). |
 | `examples/research-agent` | Standalone autonomous research agent executing the 6-step Section 3 day end-to-end. |
 
@@ -136,6 +138,8 @@ console.log(await res.json());
 ```
 
 On Testnet the SDK uses the hosted hold & rejection relayer (`https://pay.kryptwarden.xyz`) by default. Set `relayerUrl` (or `FACILITATOR_URL`) to point at your own, as the local quickstart below does.
+
+Full guides and reference: **[developers.kryptwarden.xyz](https://developers.kryptwarden.xyz)**. Judges can follow the [15-minute quickstart](https://developers.kryptwarden.xyz/docs/quickstart) end to end against the hosted Testnet stack.
 
 ---
 

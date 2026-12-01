@@ -1,0 +1,20 @@
+{
+  "title": "KryptWarden",
+  "root": true,
+  "pages": [
+    "---Get started---",
+    "index",
+    "quickstart",
+    "network",
+    "---Learn---",
+    "concepts",
+    "guides",
+    "---Reference---",
+    "sdk",
+    "api",
+    "contracts",
+    "---Operate---",
+    "self-hosting",
+    "troubleshooting"
+  ]
+}

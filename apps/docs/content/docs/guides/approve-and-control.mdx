@@ -1,0 +1,45 @@
+---
+title: Approve and control
+description: Answer holds, watch spending, and stop everything when you need to.
+---
+
+## Approve or deny holds
+
+When an agent asks for more than its auto-approve limit, the payment appears in the dashboard under **Approvals**, with the agent, seller, amount and a countdown.
+
+- **Approve** signs `approve_hold(hold_id)`. The agent then has at least 5 minutes to complete that exact payment.
+- **Deny** signs `deny_hold(hold_id)`. The reserved amount goes back into the agent's budget immediately.
+- **Do nothing** and the hold expires at the deadline. The payment doesn't happen.
+
+Only the wallet's owner can approve or deny. If you're connected with a different account, the dashboard tells you which account owns the wallet.
+
+You can also call the contract directly:
+
+```bash
+stellar contract invoke --network testnet --source owner \
+  --id C...wallet \
+  -- approve_hold --hold_id 12
+```
+
+## Watch spending
+
+| Page | What it shows |
+|---|---|
+| **Overview** | Balance, unreserved balance, spend per agent today, pending approvals, and the on-chain reconciliation check |
+| **Spend Ledger** | Every settled payment and every refused attempt, with reason and transaction link. Filter by agent, seller or status |
+| **Agents** | Each agent's policy, today's spend and status |
+
+The same data is available from the [Spend API](/docs/api/spend-api).
+
+## The kill switch
+
+**Wallet & Kill Switch → Sign pause** calls the wallet's `pause()`. While paused:
+
+- every payment and new hold is refused with `WALLET_PAUSED`,
+- the owner can still deny holds and withdraw.
+
+Sign **unpause** to resume. To stop just one agent, pause or revoke it from **Agents** instead.
+
+## Withdraw
+
+**Wallet & Kill Switch → Withdraw** sends unreserved USDC back to any address you choose. Money reserved by open holds stays put until those holds settle, are denied or expire.
