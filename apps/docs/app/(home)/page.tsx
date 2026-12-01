@@ -95,7 +95,7 @@ export default function HomePage() {
             <span className="text-fd-muted-foreground select-none">$ </span>npm install @kryptwarden/sdk
           </pre>
           </div>
-          <DotOrb className="mx-auto aspect-square w-[min(300px,82vw)] sm:w-[360px] lg:w-[440px]" />
+          <DotOrb className="mx-auto aspect-square w-[min(360px,88vw)] sm:w-[432px] lg:w-[460px] xl:w-[528px]" />
         </div>
       </section>
 
