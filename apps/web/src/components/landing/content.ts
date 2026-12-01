@@ -10,6 +10,7 @@ export const NAV_LINKS: { href: string; label: string; external?: boolean }[] = 
   { href: "#how", label: "How it works" },
   { href: "#developers", label: "Developers" },
   { href: "#testnet", label: "Testnet" },
+  { href: "#pricing", label: "Pricing" },
   { href: DOCS_URL, label: "Docs", external: true },
 ];
 
@@ -121,3 +122,61 @@ export const LEGACY_TABS: Record<string, string> = {
   ledger: "/dashboard/ledger",
   setup: "/dashboard/wallet",
 };
+
+/** Plan 1 of the Phase 2 business model (docs/PHASE_1_AND_ROADMAP.md). Shown as "coming soon": everything is free on Testnet today. */
+export const PRICING: {
+  id: "free" | "pro" | "team";
+  name: string;
+  who: string;
+  price: string;
+  priceNote: string;
+  featured?: boolean;
+  features: string[];
+}[] = [
+  {
+    id: "free",
+    name: "Free",
+    who: "Solo developers and hackathons",
+    price: "$0",
+    priceNote: "Free for everyone during Testnet",
+    features: [
+      "1 smart wallet",
+      "A few agents with their own budgets",
+      "Monthly payment volume cap",
+      "30-day spend ledger history",
+      "Open-source contracts and SDK",
+    ],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    who: "Startups running agents in production",
+    price: "Monthly",
+    priceNote: "Pricing announced at Mainnet launch",
+    featured: true,
+    features: [
+      "Everything in Free",
+      "More agents and higher volume",
+      "Full ledger history",
+      "Approval alerts by email, Slack or Telegram",
+      "Approve holds from your phone",
+      "CSV and accounting export",
+    ],
+  },
+  {
+    id: "team",
+    name: "Team",
+    who: "Companies with a finance team",
+    price: "Custom",
+    priceNote: "Talk to us",
+    features: [
+      "Everything in Pro",
+      "Multiple approvers above a set amount",
+      "Roles and SSO",
+      "Audit reports",
+      "SLA",
+      "Self-hosted licence",
+    ],
+  },
+];
+

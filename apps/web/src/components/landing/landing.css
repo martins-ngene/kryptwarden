@@ -451,3 +451,23 @@ html[data-kl-theme="light"] .kl-outline { -webkit-text-stroke-color: rgba(15, 23
 html[data-kl-theme="light"] .kl-demo[data-phase="settled"] .kl-demo-approve { color: #fff; }
 @media (max-width: 640px) { .kl-nav-end .kl-theme-btn { display: none; } }
 .kl-code pre { --sb-thumb: rgb(51 209 255 / 0.3); --sb-thumb-hover: rgb(51 209 255 / 0.65); }
+
+
+/* ------------------------------ Pricing ------------------------------ */
+.kl-soon { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-left: 8px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--accent-ink); background: color-mix(in oklab, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent); vertical-align: middle; }
+.kl-plans { margin-top: 64px !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.kl-plan { display: flex; flex-direction: column; padding: 28px; border-radius: var(--r-xl); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.kl-plan[data-featured] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent), 0 30px 80px -40px color-mix(in oklab, var(--accent) 60%, transparent); }
+.kl-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.kl-plan-head h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+.kl-plan-head .kl-soon { margin-left: 0; }
+.kl-plan-who { margin-top: 6px !important; color: var(--ink-2); font-size: 15px; }
+.kl-plan-price { margin-top: 28px !important; font-size: 40px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.kl-plan-note { margin-top: 8px !important; color: var(--ink-2); font-size: 14px; }
+.kl-plan-features { margin: 24px 0 28px !important; display: grid; gap: 12px; flex: 1; align-content: start; }
+.kl-plan-features li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.kl-plan-features svg { flex: none; margin-top: 3px; color: var(--accent-ink); }
+.kl-plan-cta { width: 100%; justify-content: center; }
+.kl-plan-cta[aria-disabled="true"] { opacity: .55; cursor: default; pointer-events: none; }
+@media (max-width: 1023px) { .kl-plans { grid-template-columns: minmax(0, 1fr); max-width: 520px; } }
+

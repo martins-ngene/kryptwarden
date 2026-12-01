@@ -23,7 +23,7 @@ To ensure complete clarity and honesty for buildathon judges, auditors, and user
 - **Event/XDR Indexer, Reconciliation & Owner Dashboard:** Live Approvals Inbox, Agent Policy Planner, filterable Spend Ledger with Stellar Explorer links, and on-chain vs. indexed state reconciliation.
 
 ### Roadmap Only (NOT Claimed in Phase 1 Buildathon Submission)
-- **Phase 2:** WebAuthn Passkey (`secp256r1`) owner sign-in & mobile approvals, OpenZeppelin Relayer gas sponsorship for passkey-only owners, Web Push hold alerts, active-hours policy windows, CSV accounting export, Machine Payments Protocol (**MPP**) Charge mode, and **OpenZeppelin Confidential Tokens** (testnet preview with named auditor disclosure).
+- **Phase 2:** Business model Plan 1 (hosted subscriptions: Free / Pro / Team) and Plan 2 (small settlement fee on agent payments, charged to sellers), WebAuthn Passkey (`secp256r1`) owner sign-in & mobile approvals, OpenZeppelin Relayer gas sponsorship for passkey-only owners, Web Push hold alerts, active-hours policy windows, CSV accounting export, Machine Payments Protocol (**MPP**) Charge mode, and **OpenZeppelin Confidential Tokens** (testnet preview with named auditor disclosure).
 - **Phase 3 & Mainnet:** On-chain Zero-Knowledge under-limit proofs (**BN254 / Poseidon** on Stellar), high-frequency **MPP Session/Channel mode**, **MCP Tool Wrapper** for Claude/Cursor/agents, per-task/job-ID budgets, SEP-55 attested builds, and external third-party security audit prior to Stellar Mainnet launch.
 
 ---
@@ -57,6 +57,7 @@ flowchart TB
     end
 
     subgraph P2["Phase 2: Biometric UX, Multi-Protocol & Confidential Spend (Weeks 1-6 Post-Buildathon)"]
+        P2M["Business Model: Plan 1 Hosted Subscriptions (Free / Pro / Team) + Plan 2 Settlement Fee"]
         P2A["Phase 2a (Wks 1-2): WebAuthn Passkey Signers (secp256r1) + Recovery Wallet + OZ Relayer"]
         P2B["Phase 2b (Wk 3): Mobile Web Push Alerts, Active Hours Policy & CSV Accounting Export"]
         P2C["Phase 2c (Wk 4): Machine Payments Protocol (MPP) Charge Mode in SDK & Contract"]
@@ -70,7 +71,8 @@ flowchart TB
         P3D["Per-Task Budgets + External Smart Contract Audit + SEP-55 Mainnet Launch"]
     end
 
-    P1 --> P2A
+    P1 --> P2M
+    P2M --> P2A
     P2A --> P2B
     P2B --> P2C
     P2C --> P2D
@@ -90,6 +92,24 @@ flowchart TB
 | **Phase 2c** | Week 4 | **MPP Charge Mode** (Test 29): Facilitator-free per-request SEP-41 SAC payments alongside x402. | Because `__check_auth` validates standard SEP-41 `USDC.transfer(wallet, seller, amount)` calls at the Soroban protocol layer, MPP Charge mode works against the **exact same on-chain `__check_auth` logic** with only an SDK transport adapter! |
 | **Phase 2d** | Weeks 5–6 | **Confidential Agent Spending & Auditor View** (Tests 30–33, *labelled Testnet Preview*): Wrap agent period allowance into OpenZeppelin's Confidential Token wrapper; amounts hidden on public explorers while visible to owner + named auditor; single-payment disclosure & unwrap. | Added as an opt-in per-agent mode (`PrivacyMode::ConfidentialPreview`) while keeping public SEP-41 USDC as the default path until Stellar's UltraHonk verifier provides full ZK guarantees. |
 | **Phase 3 & Mainnet** | Week 7+ | **ZK Limit Proofs, MPP Channels, MCP Server & External Audit** (Test 35): Stellar Protocol 25+ `BN254` & `Poseidon` ZK proof that a confidential payment is under `auto_approve_limit`; off-chain MPP payment channels; `@kryptwarden/mcp-server`; per-task budgets; third-party audit & Mainnet cutover. | Brings per-payment threshold holds to confidential balances, scales to thousands of sub-cent agent requests per minute, and passes our Pre-Mainnet Audit Gate Checklist before touching real funds. |
+
+### Phase 2 Business Model
+
+Open core: the Soroban contracts, `@kryptwarden/sdk`, the docs and self-hosting stay free and open source, because trust in a wallet that holds funds depends on open code. Revenue comes from the hosted service around them.
+
+**Plan 1: Hosted subscriptions for wallet owners** (shown on the landing page as "coming soon")
+
+| Tier | For | Includes |
+| :--- | :--- | :--- |
+| **Free** | Solo developers, hackathons | 1 wallet, a few agents, monthly volume cap, 30-day ledger history |
+| **Pro** (monthly) | Startups running agents in production | More agents and volume, full ledger history, approval alerts by email / Slack / Telegram, mobile approvals, CSV and accounting export |
+| **Team** (custom) | Companies with a finance team | Multiple approvers above a set amount, roles, SSO, audit reports, SLA, self-hosted licence |
+
+Pro features build directly on Phase 2a (passkey and mobile approvals) and Phase 2b (push alerts and CSV export). Everything stays free while KryptWarden runs on Testnet; prices are announced at Mainnet launch.
+
+**Plan 2: Settlement fee on agent payments**
+
+The facilitator settles every x402 payment, so it can charge a small per-payment fee above the free tier: a percentage or a flat amount, charged to **sellers** (the APIs being paid) rather than agent owners. Sellers gain customers who couldn't pay them before. Phase 2 bills sellers off-chain from the facilitator's settlement records; an on-chain fee inside the wallet's transfer is a later option. Fee sponsorship (the relayer's XLM costs) is passed through at cost plus a margin, which also funds the free tier.
 
 ---
 

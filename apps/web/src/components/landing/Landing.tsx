@@ -27,7 +27,7 @@ import {
   X,
   type Icon,
 } from "@phosphor-icons/react";
-import { CONTRACTS, DEMO_HREF, DOCS_URL, EXPLORER, FEATURES, INSTALL, KEYGEN, LEGACY_TABS, NAV_LINKS, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
+import { CONTRACTS, DEMO_HREF, DOCS_URL, EXPLORER, FEATURES, INSTALL, KEYGEN, LEGACY_TABS, NAV_LINKS, PRICING, PROBLEMS, PROOFS, SDK_SNIPPET, STACK, STATS, STEPS } from "./content";
 import { sceneState } from "./sceneState";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -602,6 +602,56 @@ export default function Landing() {
                 ))}
               </ul>
             </div>
+          </div>
+        </section>
+
+        {/* ------------------------------ Pricing ----------------------------- */}
+        <section id="pricing" className="kl-section kl-pricing" aria-labelledby="price-h">
+          <div className="kl-wrap">
+            <p className="kl-kicker" data-aos="fade-up">
+              Pricing <span className="kl-soon">Coming soon</span>
+            </p>
+            <h2 id="price-h" className="kl-h2 kl-reveal">
+              <span className="kl-line">
+                <span className="kl-line-in">Free while we&apos;re on Testnet.</span>
+              </span>
+              <span className="kl-line">
+                <span className="kl-line-in kl-muted">Simple plans when we go live.</span>
+              </span>
+            </h2>
+            <p className="kl-lead" data-aos="fade-up">
+              The contracts and SDK stay open source. Paid plans cover the hosted service around them: approvals, alerts, history and audit.
+            </p>
+            <ul className="kl-plans">
+              {PRICING.map((plan, i) => (
+                <li key={plan.id} className="kl-plan" data-featured={plan.featured || undefined} data-aos="fade-up" data-aos-delay={i * 80}>
+                  <div className="kl-plan-head">
+                    <h3>{plan.name}</h3>
+                    <span className="kl-soon">Coming soon</span>
+                  </div>
+                  <p className="kl-plan-who">{plan.who}</p>
+                  <p className="kl-plan-price">{plan.price}</p>
+                  <p className="kl-plan-note">{plan.priceNote}</p>
+                  <ul className="kl-plan-features">
+                    {plan.features.map((f) => (
+                      <li key={f}>
+                        <Check size={16} weight="bold" aria-hidden />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  {plan.id === "free" ? (
+                    <Link target="_blank" rel="noopener noreferrer" href="/dashboard" className="kl-btn kl-btn-accent kl-btn-lg kl-plan-cta">
+                      Start free on Testnet
+                    </Link>
+                  ) : (
+                    <span className="kl-btn kl-btn-glass kl-btn-lg kl-plan-cta" aria-disabled="true">
+                      Coming soon
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
