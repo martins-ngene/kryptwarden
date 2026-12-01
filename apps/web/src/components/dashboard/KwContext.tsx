@@ -169,6 +169,16 @@ function useKwState() {
     }): Promise<CallResult> => {
       const caller = owner ?? (await connect());
       if (!caller) return { ok: false };
+      // Wallet-owner actions (approve/deny holds, policies, pause, withdraw) are enforced on-chain by
+      // `enforce_owner_auth`. Stop here instead of letting a non-owner sign a transaction that will fail.
+      const walletOwner = overview.data?.ownerAddress;
+      if (!opts.contractId && walletOwner && walletOwner !== caller) {
+        toast({
+          kind: "error",
+          message: `Only this wallet's owner (${shortAddr(walletOwner)}) can do that. You're connected as ${shortAddr(caller)}. Switch to the owner account in your wallet, or open a wallet you own.`,
+        });
+        return { ok: false };
+      }
       try {
         setBusy(opts.key);
         const { txHash, returnValue } = await signAndSubmitSorobanCall({
@@ -189,7 +199,7 @@ function useKwState() {
         setBusy(null);
       }
     },
-    [owner, connect, walletId, sign, refresh, toast],
+    [owner, connect, walletId, sign, refresh, toast, overview.data?.ownerAddress],
   );
 
   /* ------------------------------- holds ------------------------------- */
