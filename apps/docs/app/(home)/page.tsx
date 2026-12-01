@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import {
   BookOpen,
-  Boxes,
   FileCode2,
   Network,
   Rocket,
@@ -99,7 +98,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-(--fd-layout-width) px-6 py-16">
+      <section className="mx-auto w-full max-w-(--fd-layout-width) px-6 pt-16 pb-24">
         <h2 className="mb-6 text-xl font-semibold tracking-tight">Explore the docs</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((c) => (
@@ -118,38 +117,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-(--fd-layout-width) px-6 pb-20">
-        <div className="grid grid-cols-1 gap-6 rounded-2xl border bg-fd-card p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:p-8">
-          <div>
-            <span className="mb-3 inline-flex size-9 items-center justify-center rounded-lg bg-fd-primary/10 text-fd-primary">
-              <Boxes className="size-5" />
-            </span>
-            <h2 className="text-xl font-semibold tracking-tight">Judging the Buildathon?</h2>
-            <p className="mt-2 text-sm text-fd-muted-foreground">
-              Everything is hosted, so you don’t need to clone or deploy anything. The quickstart
-              walks you through the read-only demo, then a full run with your own Testnet wallet:
-              auto-pay, an approval hold, an unlisted seller and a blown budget.
-            </p>
-            <Link href="/docs/quickstart" className="mt-4 inline-block text-sm font-medium text-fd-primary">
-              Go to the judge’s path →
-            </Link>
-          </div>
-          <ul className="grid min-w-0 gap-2 text-sm">
-            {[
-              ['Dashboard', 'www.kryptwarden.xyz'],
-              ['Spend API (indexer)', 'api.kryptwarden.xyz'],
-              ['Facilitator & relayer', 'pay.kryptwarden.xyz'],
-              ['Paid demo sellers', 'demo-apis.kryptwarden.xyz'],
-              ['SDK', 'npmjs.com/package/@kryptwarden/sdk'],
-            ].map(([k, v]) => (
-              <li key={k} className="flex min-w-0 flex-col gap-0.5 rounded-lg border px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <span className="shrink-0 text-fd-muted-foreground">{k}</span>
-                <code className="min-w-0 truncate font-mono text-xs">{v}</code>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </main>
   );
 }
