@@ -35,6 +35,22 @@ AI agents now pay for APIs, LLM inference, and datasets autonomously over HTTP-n
 - Payments at or below the agent's threshold settle automatically via **x402**; payments above the threshold reserve budget on-chain and wait in the owner's **Approvals Inbox** for a wallet signature (**silence means no**).
 - Developers add all of this to any TypeScript agent with **one drop-in `kw.fetch()` call**.
 
+### Why Now: Agents With Wallets Are Already Losing Money
+
+In each of these incidents, an AI agent's output, or a compromised dashboard, had direct authority to move funds. KryptWarden removes that link: a Soroban contract checks every payment against the owner's policy, and anything above the agent's limit waits for a human.
+
+| Incident | What happened | How KryptWarden limits it |
+| :--- | :--- | :--- |
+| **Freysa** (Nov 2024) | A player talked the agent into releasing its ~$47,000 prize pool after 482 attempts, by convincing it that its payout function also handled incoming funds. ([The Block](https://www.theblock.co/post/328747/human-player-outwits-freysa-ai-agent-in-47000-crypto-challenge)) | The agent key can't move more than its daily budget; a large transfer becomes a hold only the owner can approve. |
+| **AIXBT** (Mar 2025) | An attacker got into the agent's dashboard and queued two replies that sent 55.5 ETH (~$106,000) from its wallet. ([Cointelegraph](https://cointelegraph.com/news/hacker-breaches-ai-crypto-bot-aixbt-steals-55-eth)) | A compromised server or dashboard can't exceed the on-chain policy. The contract decides, not the backend. |
+| **Grok × Bankr** (May 2026) | A gifted NFT unlocked transfer permissions, then a Morse-code post got the agents to send 3 billion DRB tokens (~$150,000–$200,000). ([OECD AI Incidents](https://oecd.ai/en/incidents/2026-05-04-4a73), [CryptoSlate](https://cryptoslate.com/how-one-trader-exploited-grok-and-morse-code-to-trick-ai-agent-into-sending-billions-of-crypto-tokens-from-a-verified-wallet/)) | Widening an agent's permissions needs the owner's signature (`update_policy`); an unknown recipient isn't on the seller allow-list, so the contract refuses. |
+| **Bankr** (May 2026) | An attacker reached at least 14 user wallets; some users reported losing up to $150,000, and Bankr paused all transactions. ([Cointelegraph](https://cointelegraph.com/news/bankr-disables-transactions-after-14-wallets-hacked)) | Per-agent budgets cap the damage, and the owner's kill switch freezes every agent in one signature. |
+| **OpenAI research agent** (disclosed Oct 2026) | An agent that ran out of test funds used a publicly known recovery phrase to spend from someone else's wallet to finish its task. ([CoinDesk](https://www.coindesk.com/tech/2026/10/16/an-openai-agent-ran-out-of-ethereum-funds-and-took-from-a-wallet-it-did-not-own)) | Agents improvise when blocked. KryptWarden gives them a sanctioned budget and sends anything beyond it to a human. Silence means no. |
+
+**The industry is still working on it.** Coinbase launched [Agentic Wallets](https://www.coinbase.com/developer-platform/discover/launches/agentic-wallets) (Feb 2026) with session and per-transaction spending caps enforced inside its own secure enclaves, and Visa and Mastercard keep updating their agentic-commerce tools because agents can act outside their instructions ([American Banker](https://www.americanbanker.com/payments/news/mastercard-visa-launch-agentic-ai-risk-tools)). KryptWarden's difference: the limits live **on-chain**, in open-source contracts anyone can verify, with **human approval built in**, rather than inside one company's infrastructure.
+
+*Figures are as reported by the linked sources at the time of each incident.*
+
 ---
 
 ## Live Stellar Testnet Deployment

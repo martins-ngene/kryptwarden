@@ -41,6 +41,8 @@
 - [ ] Set up uptime monitoring (Better Stack) for `/health` on `pay.`, `api.` and `demo-apis.kryptwarden.xyz`
 - [x] Fill in the GitHub repo About: description, website, topics
 - [ ] Record the 3-minute demo video
+- [ ] Pitch deck for exhibition day (problem, solution, Stellar integration depth, live demo, traction, scalability and business model, roadmap, team)
+- [ ] Rehearse the exhibition-day pitch, with the demo video as a backup if the live demo fails
 - [ ] Submit to the Stellar Buildathon
 
 ## After the buildathon
