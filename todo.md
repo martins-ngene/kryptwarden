@@ -33,3 +33,13 @@
 - [x] Publish `@kryptwarden/sdk` to npm via Trusted Publishing with provenance (`v0.1.1`)
 - [x] Replace external badge URLs with crisp local SVG badges (`docs/assets/badges/*.svg`) and add GitHub Actions CI/CD + SEP-55 attestation workflows (`.github/workflows/ci.yml`, `.github/workflows/cd.yml`)
 - [x] Upgrade all three `docs/assets/*.png` visuals to crisp 2x Retina AWS-style architectural diagrams (`system-architecture.png`, `policy-hold-engine.png`, `monorepo-build-design.png`)
+- [x] Ship the developer portal (`apps/docs`, Fumadocs) for `developers.kryptwarden.xyz` with a judge quickstart, SDK / REST / contract reference and an interactive hero; link it from the landing page, dashboard and README
+
+## Submission
+- [ ] Deploy `apps/docs` on Vercel (Root Directory `apps/docs`) and point `developers.kryptwarden.xyz` at it
+- [ ] Top up the facilitator account (`GAB2…R6W`) with Testnet XLM
+- [ ] Set up uptime monitoring (Better Stack) for `/health` on `pay.`, `api.` and `demo-apis.kryptwarden.xyz`
+- [ ] Fill in the GitHub repo About: description, website, topics
+- [ ] Record the 3-minute demo video
+- [ ] Submit to the Stellar Buildathon
+- [ ] Optional: enable Dependabot

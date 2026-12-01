@@ -207,6 +207,7 @@ flowchart BT
     subgraph L3["Layer 3: Audit Data & Human Control Plane"]
         Idx["packages/indexer (RPC Event/XDR Poller + Drizzle + Reconciliation)"]
         Web["apps/web (Next.js 15 Owner Dashboard + Stellar Wallets Kit v2)"]
+        Docs["apps/docs (Fumadocs Developer Portal, developers.kryptwarden.xyz)"]
         AgentEx["examples/research-agent (End-to-End Autonomous Buyer)"]
     end
 
@@ -218,6 +219,7 @@ flowchart BT
     SDK --> AgentEx
     Demo --> AgentEx
     Idx --> Web
+    SDK -.->|"Documented API & Quickstart"| Docs
 ```
 
 Each package compiles, lints, and tests independently via **Turborepo** (`pnpm build`, `pnpm test`, `pnpm typecheck`) alongside Cargo (`pnpm test:contracts`, `pnpm build:contracts`), enabling fast incremental verification with zero circular dependencies.

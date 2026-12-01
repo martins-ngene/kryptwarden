@@ -201,6 +201,8 @@ flowchart LR
     D2 --> D3
 ```
 
+The developer portal (`apps/docs`) deploys separately through Vercel's Git integration to [developers.kryptwarden.xyz](https://developers.kryptwarden.xyz), with a preview link on every pull request.
+
 ---
 
 ## Scope & Product Roadmap

@@ -120,7 +120,9 @@ Every technology below is categorized by whether it comes **directly from the Pr
 12. **`@creit-tech/stellar-wallets-kit` (`v2`)** *(In Brief)* — Official multi-wallet connector supporting Freighter, Varial, Lobstr, xBull, and WalletConnect through one unified `authModal()` and `signTransaction()` API.
 13. **TanStack Query `v5`** *(Added for Reliability)* — Powers non-flickering 2-second polling on the Approvals Inbox, optimistic UI transitions after signing, and automatic cache invalidation on transaction confirmation.
 
+- **Developer portal (`apps/docs`)** *(Added for Adoption & Judging)* — Fumadocs on Next.js 16 at `developers.kryptwarden.xyz`: a judge-ready quickstart, concepts, guides, and SDK / REST API / contract reference, with search, light/dark themes, Mermaid diagrams and `llms.txt`. Deployed through Vercel's Git integration.
+
 ### E. Monorepo, Quality Assurance & Security Tooling
-14. **`pnpm` Workspaces + `Turborepo`** *(In Brief as Monorepo)* — Isolates `contracts/`, `packages/*`, and `apps/web` with cached parallel builds, typechecks, and tests so parallel coding agents never collide.
+14. **`pnpm` Workspaces + `Turborepo`** *(In Brief as Monorepo)* — Isolates `contracts/`, `packages/*`, `apps/web`, and `apps/docs` with cached parallel builds, typechecks, and tests so parallel coding agents never collide.
 15. **`cargo test` (Soroban `testutils`) + `Vitest` + `Playwright`** *(Added/Standardized)* — `cargo test` verifies Contract Tests 1–21 natively against the Soroban host; `Vitest` covers SDK/Facilitator/Indexer unit & integration tests; `Playwright` runs our browser E2E smoke check.
 16. **`cargo clippy` + CoinFabrik `cargo-scout-audit` + SEP-55 Metadata** *(Added for Security)* — Automated Rust lint and Soroban smart-contract vulnerability scanning to enforce Mainnet-grade hygiene from Day 1.

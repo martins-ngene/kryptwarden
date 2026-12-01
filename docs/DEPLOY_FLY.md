@@ -1,6 +1,6 @@
 # Deploying the KryptWarden backend to Fly.io
 
-The web dashboard stays on **Vercel**. The three backend services and the database run on **Fly.io**:
+The web dashboard and the developer portal (`apps/docs`) stay on **Vercel**. The three backend services and the database run on **Fly.io**:
 
 | Fly app | Package | Port | Needs a secret |
 |---|---|---|---|
