@@ -42,4 +42,10 @@
 - [ ] Fill in the GitHub repo About: description, website, topics
 - [ ] Record the 3-minute demo video
 - [ ] Submit to the Stellar Buildathon
-- [ ] Optional: enable Dependabot
+
+## After the buildathon
+- [ ] Optional: set `NEXT_PUBLIC_DOCS_URL` on the dashboard's Vercel project if the portal ever moves (defaults to `https://developers.kryptwarden.xyz`)
+- [ ] Enable Dependabot for npm, Cargo and GitHub Actions
+- [ ] Before making the repo private: drop `--provenance` from the `publish-sdk` job (npm provenance needs a public repo)
+- [ ] Phase 2a: WebAuthn `secp256r1` passkey owner signers + OpenZeppelin Relayer channel accounts
+- [ ] Work through `docs/SECURITY_MAINNET_CHECKLIST.md` before any Mainnet deployment
